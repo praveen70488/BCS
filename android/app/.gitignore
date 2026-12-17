@@ -1,0 +1,7 @@
+/build/*
+!/build/.npmkeep
+
+# BCS: the web build is copied here by "npx cap sync"; it is rebuilt, not committed
+/src/main/assets/public
+/src/main/assets/capacitor.config.json
+/src/main/assets/capacitor.plugins.json

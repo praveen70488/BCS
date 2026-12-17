@@ -1,0 +1,184 @@
+import { useEffect, useRef, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../db/schema';
+import { go } from '../router';
+import { enqueueScan, addCodeDraft } from '../../services/scanQueue';
+import { readCodes } from '../../services/codes';
+import { grayFrame, meanAbsDiff, sharpness } from '../../utils/image';
+
+// v0.2: type Mode = 'single' | 'front-back' | 'batch';
+type Mode = 'single' | 'front-back' | 'batch' | 'qr';
+const MODES: { key: Mode; label: string; hint: string }[] = [
+  { key: 'single', label: 'Single', hint: 'One card per photo. Keep shooting; cards are read in the background.' },
+  { key: 'front-back', label: 'Front + back', hint: 'Shoot the front, then the back of the same card.' },
+  { key: 'batch', label: 'Batch', hint: 'Lay up to 6 cards flat with a little space between them.' },
+  { key: 'qr', label: 'QR / barcode', hint: 'Point at a QR code or barcode. It is read as soon as it is in view.' }
+];
+
+/** Live camera with a card guide, auto-capture and three capture modes. */
+export default function Camera({ initialMode }: { initialMode?: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [mode, setMode] = useState<Mode>((MODES.find((m) => m.key === initialMode)?.key) ?? 'single');
+  const [front, setFront] = useState<Blob | null>(null);
+  const [auto, setAuto] = useState(true);
+  const [torch, setTorch] = useState(false);
+  const [torchOk, setTorchOk] = useState(false);
+  const [err, setErr] = useState('');
+  const [flash, setFlash] = useState(false);
+  const [shots, setShots] = useState(0);
+  const [lastCode, setLastCode] = useState<{ text: string; format: string; contact: boolean } | null>(null);
+  const waiting = useLiveQuery(() => db.drafts.where('status').anyOf('queued', 'processing').count(), [], 0);
+  const ready = useLiveQuery(() => db.drafts.where('status').anyOf('ready', 'failed').count(), [], 0);
+
+  // start / stop the camera
+  useEffect(() => {
+    let stopped = false;
+    (async () => {
+      try {
+        const s = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        if (stopped) { s.getTracks().forEach((t) => t.stop()); return; }
+        streamRef.current = s;
+        if (videoRef.current) { videoRef.current.srcObject = s; await videoRef.current.play().catch(() => undefined); }
+        const caps = (s.getVideoTracks()[0].getCapabilities?.() ?? {}) as MediaTrackCapabilities & { torch?: boolean };
+        setTorchOk(!!caps.torch);
+      } catch (e) {
+        setErr('Camera is not available (' + ((e as Error).name || 'error') + '). You can pick photos from the gallery instead.');
+      }
+    })();
+    return () => { stopped = true; streamRef.current?.getTracks().forEach((t) => t.stop()); };
+  }, []);
+
+  useEffect(() => {
+    const t = streamRef.current?.getVideoTracks()[0];
+    if (t && torchOk) t.applyConstraints({ advanced: [{ torch } as MediaTrackConstraintSet] }).catch(() => undefined);
+  }, [torch, torchOk]);
+
+  async function grab(): Promise<Blob | null> {
+    const v = videoRef.current;
+    if (!v || !v.videoWidth) return null;
+    const c = document.createElement('canvas');
+    c.width = v.videoWidth; c.height = v.videoHeight;
+    c.getContext('2d')!.drawImage(v, 0, 0);
+    return new Promise((res) => c.toBlob((b) => res(b), 'image/jpeg', 0.92));
+  }
+
+  async function handle(blob: Blob) {
+    setFlash(true); setTimeout(() => setFlash(false), 150);
+    navigator.vibrate?.(30);
+    if (mode === 'single') { await enqueueScan('card', [{ blob, side: 'F' }]); setShots((n) => n + 1); }
+    else if (mode === 'batch') { await enqueueScan('batch-source', [{ blob, side: 'O' }]); setShots((n) => n + 1); }
+    else if (!front) setFront(blob);
+    else { await enqueueScan('front-back', [{ blob: front, side: 'F' }, { blob, side: 'B' }]); setFront(null); setShots((n) => n + 1); }
+  }
+
+  async function shoot() { const b = await grab(); if (b) await handle(b); }
+
+  // auto-capture: shoot when the picture has been still and sharp for a moment, then wait for movement
+  useEffect(() => {
+    // v0.2: if (!auto || err) return;
+    if (!auto || err || mode === 'qr') return;
+    const W = 96, H = 60;
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    let prev: Float32Array | null = null, still = 0, armed = true, busy = false;
+    const id = window.setInterval(async () => {
+      const v = videoRef.current;
+      if (!v || !v.videoWidth || busy) return;
+      const g = grayFrame(v, W, H, ctx);
+      const diff = prev ? meanAbsDiff(prev, g) : 99;
+      prev = g;
+      if (diff > 12) { armed = true; still = 0; return; }   // camera moved: ready for the next card
+      if (diff < 3) still++; else still = 0;
+      if (armed && still >= 6 && sharpness(g, W, H) > 60) {
+        armed = false; still = 0; busy = true;
+        await shoot();
+        busy = false;
+      }
+    }, 150);
+    return () => window.clearInterval(id);
+  }, [auto, err, mode, front]);
+
+  // v0.3: QR / barcode mode reads live frames a few times a second
+  useEffect(() => {
+    if (mode !== 'qr' || err) return;
+    const c = document.createElement('canvas');
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    let busy = false;
+    const seen = new Map<string, number>();
+    const id = window.setInterval(async () => {
+      const v = videoRef.current;
+      if (!v || !v.videoWidth || busy) return;
+      busy = true;
+      try {
+        const k = Math.min(1, 1280 / Math.max(v.videoWidth, v.videoHeight));
+        c.width = Math.round(v.videoWidth * k); c.height = Math.round(v.videoHeight * k);
+        ctx.drawImage(v, 0, 0, c.width, c.height);
+        const found = await readCodes(ctx.getImageData(0, 0, c.width, c.height));
+        for (const f of found) {
+          const at = seen.get(f.text);
+          if (at && Date.now() - at < 8000) continue; // same code still in view
+          seen.set(f.text, Date.now());
+          const r = await addCodeDraft(f);
+          navigator.vibrate?.(40);
+          setFlash(true); setTimeout(() => setFlash(false), 150);
+          setLastCode({ text: f.text, format: f.format, contact: r.isContact });
+          setShots((n) => n + 1);
+        }
+      } catch { /* keep scanning */ } finally { busy = false; }
+    }, 350);
+    return () => window.clearInterval(id);
+  }, [mode, err]);
+
+  async function pickFiles(files: FileList | null) {
+    if (!files?.length) return;
+    const fs = [...files];
+    if (mode === 'qr') {
+      for (const f of fs) {
+        const found = await readCodes(f).catch(() => []);
+        for (const c of found) await addCodeDraft(c);
+        if (!found.length) setLastCode({ text: 'No QR code or barcode found in that photo.', format: '', contact: false });
+      }
+    } else if (mode === 'front-back') {
+      for (let i = 0; i < fs.length; i += 2) await enqueueScan(fs[i + 1] ? 'front-back' : 'card', fs[i + 1] ? [{ blob: fs[i], side: 'F' }, { blob: fs[i + 1], side: 'B' }] : [{ blob: fs[i], side: 'F' }]);
+    } else {
+      for (const f of fs) await enqueueScan(mode === 'batch' ? 'batch-source' : 'card', [{ blob: f, side: mode === 'batch' ? 'O' : 'F' }]);
+    }
+    setShots((n) => n + fs.length);
+  }
+
+  const hint = mode === 'front-back' ? (front ? 'Now turn the card over and shoot the back.' : 'Shoot the front of the card.') : MODES.find((m) => m.key === mode)!.hint;
+
+  return (
+    <div className="camera">
+      <div className="cam-view">
+        {err ? <p className="cam-err">{err}</p> : <video ref={videoRef} playsInline muted />}
+        {/* v0.2: {!err && <div className={'cam-guide ' + (mode === 'batch' ? 'wide' : '')} />} */}
+        {!err && <div className={'cam-guide ' + (mode === 'batch' ? 'wide' : mode === 'qr' ? 'square' : '')} />}
+        {flash && <div className="cam-flash" />}
+        <button className="cam-close" onClick={() => go('home')} aria-label="Close camera">✕</button>
+        {torchOk && <button className={'cam-torch ' + (torch ? 'on' : '')} onClick={() => setTorch((t) => !t)} aria-label="Torch">⚡</button>}
+      </div>
+      <div className="cam-bar">
+        <div className="seg">
+          {MODES.map((m) => <button key={m.key} className={mode === m.key ? 'on' : ''} onClick={() => { setMode(m.key); setFront(null); }}>{m.label}</button>)}
+        </div>
+        <p className="muted small center">{hint}</p>
+        {mode === 'qr' && lastCode && (
+          <p className="small center"><b>{lastCode.format ? lastCode.format + ': ' : ''}</b>{lastCode.text.length > 80 ? lastCode.text.slice(0, 80) + '…' : lastCode.text}{lastCode.format ? (lastCode.contact ? ' · contact found, waiting in Review' : ' · saved to Review as a note') : ''}</p>
+        )}
+        <div className="cam-actions">
+          <button className="btn" onClick={() => fileRef.current?.click()}>Gallery</button>
+          {/* v0.2: <button className="shutter" onClick={shoot} disabled={!!err} aria-label="Take photo" /> */}
+          <button className="shutter" onClick={shoot} disabled={!!err || mode === 'qr'} aria-label="Take photo" />
+          <button className="btn" onClick={() => go('review')}>Review{ready ? ` (${ready})` : ''}</button>
+        </div>
+        {/* v0.2: the auto-capture checkbox was always shown; v0.3 hides it in QR mode */}
+        {mode !== 'qr' && <label className="small center"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto-capture when the card is steady</label>}
+        <p className="muted small center">{shots ? `${shots} taken this session · ` : ''}{waiting ? `${waiting} being read…` : 'Queue is clear'}</p>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void pickFiles(e.target.files); e.target.value = ''; }} />
+    </div>
+  );
+}

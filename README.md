@@ -1,0 +1,84 @@
+# Business Card Scanner (BCS) — v0.8
+
+<!-- v0.1 title: # Offline Lead Capture (web app v0.1) -->
+
+Mobile-first, installable web app (PWA) that captures leads fully offline: business card photos, voice notes, notes and manual entry, with duplicate blocking/merging and CSV / Excel / ZIP export.
+Later phases add on-device card reading, QR/barcode, voice transcription, AI summaries and offline team sync. See `docs/offline-lead-app-build-spec-v0.8.md` (spec for developers) and `docs/offline-lead-app-guide-v0.8.html` (guide).
+
+## Run locally
+```bash
+npm install
+npm run dev        # open the printed URL; on a phone use the same Wi-Fi + your PC's IP
+npm test           # unit tests (normalization, IDs, duplicates, export)
+npm run build      # production build in dist/
+npm run preview    # serve the build (service worker active)
+```
+
+## Put it on GitHub Pages
+1. Create a repository and push this folder.
+2. `npm run build`, then publish the `dist/` folder (for example with the `gh-pages` branch, or a GitHub Actions Pages workflow).
+3. Open the Pages URL on the phone once while online, then "Add to Home screen". After that it works with no internet.
+
+`base: './'` in `vite.config.ts` keeps paths relative, so it works under any repo sub-path and inside Capacitor (APK phase).
+
+## What works in v0.1 (build phase 1)
+- Lead form with formatting: phones (international format, mobile/work detection, default country from Settings), emails (fixes "(at)" and ",com"), websites, names (Dr/Mr to prefix).
+- Lead IDs `PREFIX-YYMMDD-DEVICE-SEQ`, unique per phone; card images renamed `{leadId}_{company}_{name}_C{n}{side}.jpg` and kept in sync when the name or company changes.
+- Card photo (front, or front + back), voice note recording, notes; add more later on any lead.
+- Duplicate engine: exact (email/phone) blocked, strong (similar name + same company/website) warned, merge with history log.
+- Missing-field panel with suggestions (company from email domain, website, current event, country).
+- Custom fields (text, number, date, dropdown, multi-select, checkbox, phone, email, URL), required fields, editable dropdown values.
+- Export CSV (Excel-safe UTF-8), formatted Excel (Leads, Notes, Duplicates, Fields sheets), ZIP with renamed card images and README; column picker and order; share sheet on mobile.
+- Offline after first load (service worker), data in IndexedDB with persistent storage request.
+
+## What works in v0.2 (build phase 2: card reading)
+- Camera with a card guide and auto-capture (takes the photo when the card is steady and sharp), torch, gallery import.
+- Modes: Single (keep shooting), Front + back (one lead), Batch (up to 6 cards in one photo, cut out automatically).
+- Cards are read on the device by PaddleOCR (PP-OCRv5 mobile) in a background worker, then parsed into name, title, company, emails, phones (with labels), website, LinkedIn and address.
+- Scans wait under Review; open one to check the filled fields and save. Other text from the card can be added to the note with a tap.
+- Same-card warning when a photo matches a card already saved.
+- One-time model download (about 45 MB) in Settings > AI models; afterwards it works offline.
+- Optional: `npm run fetch-models` saves the model files into public/models so your own site serves them.
+
+## What works in v0.3 (build phase 3: QR codes and barcodes)
+- Camera mode "QR / barcode": reads QR, EAN/UPC, Code 128/39, Data Matrix, PDF417 and more, live, offline (built-in browser reader where available, otherwise ZXing WebAssembly bundled with the app).
+- Contact codes (vCard, MECARD, BIZCARD, mailto, tel, LinkedIn links) become a lead draft in Review; other codes (product barcodes, links, text, Wi-Fi name) are kept as a note. Wi-Fi passwords are never copied.
+- When a business card photo has a QR code on it, its exact details are used first and the card reading fills the rest.
+- Lead > QR tab: a contact QR code (vCard) and a Code 128 barcode of the lead ID, with Download and Share.
+- More > QR & barcode maker: make a QR code or barcode from any text.
+
+## What works in v0.4 (build phase 4: voice transcription)
+- Voice notes are turned into text on the device by Whisper (multilingual: English, Hindi and mixed speech). Choose the language in Settings, or "Any language, written in English".
+- One-time model download in Settings > AI models: tiny (about 45 MB, Lite), base (about 80 MB, Standard) or small (about 250 MB, Max).
+- With Auto-transcribe on, new voice notes are transcribed in the background; otherwise tap Transcribe on the lead's Voice tab. Transcripts can be edited.
+- Each transcript is also saved as a note, so it appears in Excel, CSV and ZIP exports.
+
+## What works in v0.5 (build phase 5: AI assist)
+- Notes and voice transcripts are read for lead details (contact data, quality, opportunity type, source, status, follow-up date, custom fields through their detection keywords). Sure matches fill empty fields; the rest are suggestions on the lead. Each value shows where it came from.
+- Lead summaries: on-device Qwen2.5 0.5B when downloaded (about 480 MB), otherwise the key sentences.
+- Smart scan for handwriting and hard cards: Florence-2 (about 270 MB), used when the card reader is unsure, always, or never.
+
+## What works in v0.6 (build phase 6: offline team work)
+- More > Team and backup: pair phones on the same Wi-Fi or hotspot with QR codes (WebRTC, no internet, no server). The host relays to all guests.
+- Field-level merging: different fields edited on two phones are both kept; the same field keeps the later edit.
+- Presence banner: who else is viewing or editing a lead.
+- Sync file ZIP: share or keep as backup; importing merges.
+
+## What works in v0.7 (build phase 7: polish)
+- Zoho CRM Leads CSV export preset.
+- Faster duplicate scan, stale-save protection, merge propagation, batch-scan cleanup, PNG app icons, smaller build.
+
+## What works in v0.8 (build phase 8: Android)
+- Capacitor Android project in `android/` (app id `app.bcs.scanner`).
+- `npm run apk:sync`, `npm run apk:open`, `npm run apk:debug`.
+- GitHub Actions: "Build Android APK" (Run workflow, then download the APK from the run) and "Publish web app" (GitHub Pages; needs a public repo or a paid plan).
+
+## Tests
+`npm test` runs 52 tests. Not yet checked on a real phone: camera, model downloads, voice, pairing over a hotspot, APK install.
+
+## Known limits
+- Removing a custom field or a dropdown value on one phone does not remove it on linked phones.
+- Bluetooth discovery is not added; phones pair with QR codes.
+
+## Code rule for later changes
+When replacing or removing code, keep the old lines as commented-out code, and never remove the owner's comments.

@@ -1,0 +1,137 @@
+// v0.1: import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
+import { db } from '../../db/schema';
+import type { CustomFieldDef, CustomFieldType, Settings } from '../../db/types';
+import { saveSettings } from '../../services/settings';
+import { FIELD_LABELS } from '../../services/missing';
+import { formatLeadId, yymmdd, cardFileName } from '../../services/leadId';
+import { go } from '../router';
+import ModelsPanel from '../components/ModelsPanel';
+import { APP_VERSION } from '../../services/export';
+
+const REQ_OPTIONS = ['fullName', 'company', 'contact', 'title', 'emails', 'phones', 'websites', 'leadQuality', 'opportunityType', 'status', 'source', 'eventName', 'city', 'country'];
+const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'picklist', 'multiselect', 'checkbox', 'phone', 'email', 'url'];
+
+export default function SettingsScreen() {
+  const s = useLiveQuery(() => db.settings.get('settings'));
+  const picklists = useLiveQuery(() => db.picklists.toArray(), [], []);
+  const defs = useLiveQuery(() => db.fieldDefs.toArray(), [], []);
+  const [nf, setNf] = useState<CustomFieldDef>({ key: '', label: '', type: 'text' });
+  const [opts, setOpts] = useState('');
+  const [hints, setHints] = useState('');
+  // v0.2: #/settings/models jumps to the AI models section
+  useEffect(() => { if (s && location.hash.endsWith('/models')) document.getElementById('models')?.scrollIntoView(); }, [!!s]);
+  if (!s) return null;
+  const up = (p: Partial<Settings>) => saveSettings(p);
+  const txt = (k: keyof Settings, label: string, hint?: string) => (
+    <label className="field"><span>{label}{hint && <small> · {hint}</small>}</span>
+      <input value={String(s[k] ?? '')} onChange={(e) => up({ [k]: e.target.value } as Partial<Settings>)} /></label>
+  );
+
+  async function addField() {
+    const key = (nf.key || nf.label).trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (!key || !nf.label.trim()) return;
+    await db.fieldDefs.put({
+      ...nf, key, label: nf.label.trim(),
+      options: ['picklist', 'multiselect'].includes(nf.type) ? opts.split(',').map((o) => o.trim()).filter(Boolean) : undefined,
+      autoDetectHints: hints.split(',').map((h) => h.trim()).filter(Boolean),
+      exportOrder: defs.length + 1
+    });
+    setNf({ key: '', label: '', type: 'text' }); setOpts(''); setHints('');
+  }
+
+  return (
+    <div className="screen form">
+      <button className="link" onClick={() => go('more')}>‹ More</button>
+      <h1>Settings</h1>
+
+      <h2>Organisation &amp; device</h2>
+      {txt('orgName', 'Organisation name', 'used in export file names')}
+      {txt('userName', 'Your name', 'shown on edits')}
+      {txt('deviceName', 'Device name')}
+      {txt('currentEvent', 'Current event', 'auto-added to new leads')}
+      {txt('defaultCountry', 'Default phone country', 'ISO code, e.g. IN, US, AE')}
+
+      <h2>Lead IDs &amp; file names</h2>
+      {txt('leadIdPrefix', 'Lead ID prefix')}
+      {txt('deviceCode', 'Device code', '4 characters, unique per phone')}
+      <p className="muted small mono">Next ID looks like {formatLeadId(s.leadIdPrefix, yymmdd(), s.deviceCode, (s.seqDate === yymmdd() ? s.seq : 0) + 1)}</p>
+      {txt('fileNamePattern', 'Card file name pattern', 'tokens {leadId} {company} {name} {n} {side} {event} {date}')}
+      <p className="muted small mono">{cardFileName(s.fileNamePattern, { leadId: formatLeadId(s.leadIdPrefix, yymmdd(), s.deviceCode, 1), company: 'Acme Corp', name: 'Ravi Kumar', n: 1, side: 'F', event: s.currentEvent })}</p>
+
+      <h2>Duplicates</h2>
+      <label className="field"><span>When an exact duplicate is found</span>
+        <select value={s.duplicateMode} onChange={(e) => up({ duplicateMode: e.target.value as Settings['duplicateMode'] })}>
+          <option value="block">Block (open or merge only)</option>
+          <option value="warn">Warn (allow saving separately)</option>
+          <option value="auto-merge">Warn now; auto-merge comes with sync (phase 6)</option>
+        </select></label>
+
+      <h2>Required fields</h2>
+      <div className="chips">
+        {REQ_OPTIONS.map((k) => (
+          <button key={k} className={'chip ' + (s.requiredFields.includes(k) ? 'on' : '')}
+            onClick={() => up({ requiredFields: s.requiredFields.includes(k) ? s.requiredFields.filter((x) => x !== k) : [...s.requiredFields, k] })}>
+            {FIELD_LABELS[k] ?? k}
+          </button>
+        ))}
+      </div>
+
+      <h2>Dropdown values</h2>
+      {picklists.map((p) => (
+        <label key={p.key} className="field"><span>{FIELD_LABELS[p.key] ?? p.key} <small>· comma separated</small></span>
+          <input defaultValue={p.values.join(', ')} onBlur={(e) => db.picklists.put({ key: p.key, values: e.target.value.split(',').map((v) => v.trim()).filter(Boolean) })} /></label>
+      ))}
+
+      <h2>Custom fields</h2>
+      <div className="list">
+        {defs.map((d) => (
+          <div key={d.key} className="colrow">
+            <span><b>{d.label}</b> <small className="muted">{d.type}{d.options?.length ? ': ' + d.options.join(', ') : ''}</small></span>
+            <label className="check small"><input type="checkbox" checked={!!d.required} onChange={(e) => db.fieldDefs.put({ ...d, required: e.target.checked })} /> Required</label>
+            <button className="btn sm" onClick={() => { if (confirm(`Remove field "${d.label}"? Values already saved stay in each lead.`)) db.fieldDefs.delete(d.key); }}>✕</button>
+          </div>
+        ))}
+      </div>
+      <div className="panel">
+        <label className="field"><span>Field name</span><input value={nf.label} onChange={(e) => setNf({ ...nf, label: e.target.value })} placeholder="e.g. Budget" /></label>
+        <label className="field"><span>Type</span><select value={nf.type} onChange={(e) => setNf({ ...nf, type: e.target.value as CustomFieldType })}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+        {['picklist', 'multiselect'].includes(nf.type) && <label className="field"><span>Options <small>· comma separated</small></span><input value={opts} onChange={(e) => setOpts(e.target.value)} /></label>}
+        {/* v0.4: <label className="field"><span>Detection keywords <small>· used later to auto-fill from notes and voice</small></span> */}
+        <label className="field"><span>Detection keywords <small>· words that point to this field in notes and voice</small></span><input value={hints} onChange={(e) => setHints(e.target.value)} placeholder="budget, lakh, crore" /></label>
+        <label className="check"><input type="checkbox" checked={!!nf.required} onChange={(e) => setNf({ ...nf, required: e.target.checked })} /> Required</label>
+        <button className="btn primary" onClick={addField}>Add field</button>
+      </div>
+
+      <h2 id="models">AI models (download once, then offline)</h2>
+      <ModelsPanel />
+
+      {/* v0.1: <h2>AI features (later phases)</h2> */}
+      <h2>AI features</h2>
+      <label className="check"><input type="checkbox" checked={s.autoTranscribe} onChange={(e) => up({ autoTranscribe: e.target.checked })} /> Auto-transcribe voice notes</label>
+      <label className="check"><input type="checkbox" checked={s.autoSummary} onChange={(e) => up({ autoSummary: e.target.checked })} /> Auto-generate summary</label>
+      <label className="check"><input type="checkbox" checked={s.autoFillFromNotes !== false} onChange={(e) => up({ autoFillFromNotes: e.target.checked })} /> Fill empty fields from notes and voice</label>
+      <label className="field"><span>Smart scan <small>· needs the optional smart scan model</small></span>
+        <select value={s.smartScan ?? 'auto'} onChange={(e) => up({ smartScan: e.target.value as NonNullable<Settings['smartScan']> })}>
+          <option value="auto">When the card reader is unsure (handwriting, glare)</option>
+          <option value="always">For every card (slower)</option>
+          <option value="off">Off</option>
+        </select></label>
+      <label className="field"><span>Voice note language</span>
+        <select value={s.voiceLanguage ?? 'auto'} onChange={(e) => up({ voiceLanguage: e.target.value })}>
+          <option value="auto">Detect automatically</option>
+          <option value="en">English</option>
+          <option value="hi">Hindi</option>
+          <option value="translate">Any language, written in English</option>
+        </select></label>
+      <label className="field"><span>Model profile</span>
+        <select value={s.modelProfile} onChange={(e) => up({ modelProfile: e.target.value as Settings['modelProfile'] })}>
+          {/* v0.3: <option value="lite">Lite (~120 MB)</option><option value="standard">Standard (~450 MB)</option><option value="max">Max (~1–1.5 GB)</option> */}
+          <option value="lite">Lite (fastest, smallest downloads)</option><option value="standard">Standard (better accuracy)</option><option value="max">Max (best accuracy, large downloads)</option>
+        </select></label>
+      {/* v0.1: <p className="muted small">App version 0.1 · all data stays on this device.</p> */}
+      <p className="muted small">App version {APP_VERSION} · all data stays on this device.</p>
+    </div>
+  );
+}

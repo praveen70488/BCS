@@ -1,0 +1,69 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
+import { readdirSync, rmSync } from 'node:fs';
+import { join } from 'node:path';
+
+// v0.7: the ONNX Runtime files are served from public/ort and public/ort-tf at run time, so the copies that
+// the bundler emits next to the scripts are never loaded. Removing them saves about 50 MB in every build and APK.
+const dropUnusedOrtWasm = {
+  name: 'bcs-drop-unused-ort-wasm',
+  apply: 'build' as const,
+  closeBundle() {
+    const dir = join(process.cwd(), 'dist', 'assets');
+    try { for (const f of readdirSync(dir)) if (/^ort-wasm.*\.wasm$/.test(f)) rmSync(join(dir, f)); } catch { /* no build folder */ }
+  }
+};
+
+// base: './' keeps paths relative so the build works on GitHub Pages sub-paths and inside Capacitor.
+export default defineConfig({
+  base: './',
+  plugins: [
+    react(),
+    dropUnusedOrtWasm,
+    VitePWA({
+      registerType: 'autoUpdate',
+      // v0.6: includeAssets: ['icon.svg'],
+      includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'],
+      manifest: {
+        // v0.5: name: 'Offline Lead Capture',
+        name: 'Business Card Scanner (BCS)',
+        // v0.5: short_name: 'Leads',
+        short_name: 'BCS',
+        // v0.5: description: 'Capture business cards, notes and voice leads fully offline.',
+        description: 'Business Card Scanner (BCS): scan cards, QR codes, notes and voice leads, fully offline.',
+        theme_color: '#111827',
+        background_color: '#f7f8fa',
+        display: 'standalone',
+        start_url: '.',
+        // v0.6: icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
+        // v0.7: PNG icons as well, because Android needs them to offer "Install app"
+        icons: [
+          { src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any' },
+          { src: 'icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+          { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+          { src: 'icon-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' }
+        ]
+      },
+      workbox: {
+        // v0.2: globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
+        // v0.2: large on-device AI files are not precached; they are cached on first use (Settings > AI models)
+        // (dist-*.js is the lazily loaded OCR library chunk, ort.bundle*.js / *.wasm its ONNX Runtime)
+        // v0.2: globIgnores: ['**/worker-entry-*.js', '**/dist-*.js', '**/ort.bundle*.js', '**/*.wasm', 'ort/**', 'models/**'],
+        // v0.3: the small QR/barcode reader wasm (~1 MB) is precached so scanning codes works offline from the first visit
+        // v0.3: globIgnores: ['**/worker-entry-*.js', '**/dist-*.js', '**/ort.bundle*.js', '**/ort-wasm*.wasm', 'ort/**', 'models/**'],
+        globIgnores: ['**/worker-entry-*.js', '**/dist-*.js', '**/ort.bundle*.js', '**/ort-wasm*.wasm', 'ort/**', 'ort-tf/**', 'models/**'],
+        maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        runtimeCaching: [
+          // same cache name as src/services/models.ts, so files downloaded there are served offline here
+          // v0.3: { urlPattern: ({ url }: { url: URL }) => /\/(ort|models)\//.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'lead-app-models-v1' } },
+          { urlPattern: ({ url }: { url: URL }) => /\/(ort|ort-tf|models)\//.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'lead-app-models-v1' } },
+          { urlPattern: ({ url }: { url: URL }) => /\/assets\/(worker-entry-.*|dist-.*|ort\.bundle.*)\.js$|\/assets\/.*\.wasm$/.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'lead-app-ocr-runtime-v1' } }
+        ]
+      }
+    })
+  ],
+  build: { chunkSizeWarningLimit: 1200 },
+  test: { environment: 'node' }
+} as any);

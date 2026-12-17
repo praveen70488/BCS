@@ -1,0 +1,55 @@
+import { useEffect, useRef, useState } from 'react';
+
+/** Records a voice note with MediaRecorder (opus/webm, or mp4 on iOS Safari). */
+export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, durationSec: number) => void }) {
+  const [state, setState] = useState<'idle' | 'rec' | 'paused'>('idle');
+  const [secs, setSecs] = useState(0);
+  const [err, setErr] = useState('');
+  const rec = useRef<MediaRecorder | null>(null);
+  const chunks = useRef<Blob[]>([]);
+  const timer = useRef<number | undefined>(undefined);
+  const secsRef = useRef(0);
+
+  useEffect(() => () => { window.clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
+
+  async function start() {
+    setErr('');
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
+      const r = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
+      chunks.current = [];
+      r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+      r.onstop = () => {
+        stream.getTracks().forEach((t) => t.stop());
+        const blob = new Blob(chunks.current, { type: r.mimeType || 'audio/webm' });
+        onDone(blob, secsRef.current);
+      };
+      r.start(1000);
+      rec.current = r;
+      setSecs(0); secsRef.current = 0;
+      setState('rec');
+      timer.current = window.setInterval(() => { if (rec.current?.state === 'recording') { secsRef.current += 1; setSecs(secsRef.current); } }, 1000);
+    } catch (e) {
+      setErr('Microphone not available. Allow mic access in the browser settings.');
+    }
+  }
+  function stop() { window.clearInterval(timer.current); rec.current?.stop(); setState('idle'); }
+  function pause() { if (rec.current?.state === 'recording') { rec.current.pause(); setState('paused'); } else { rec.current?.resume(); setState('rec'); } }
+
+  const mmss = `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`;
+  return (
+    <div className="recorder">
+      {state === 'idle' ? (
+        <button className="btn primary" onClick={start}>● Record voice note</button>
+      ) : (
+        <div className="recbar">
+          <span className={state === 'rec' ? 'dot live' : 'dot'} /> {mmss}
+          <button className="btn" onClick={pause}>{state === 'rec' ? 'Pause' : 'Resume'}</button>
+          <button className="btn primary" onClick={stop}>Stop &amp; save</button>
+        </div>
+      )}
+      {err && <p className="err">{err}</p>}
+    </div>
+  );
+}
