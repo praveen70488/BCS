@@ -32,6 +32,9 @@ import Tour from './ui/components/Tour';
 import Avatar from './ui/components/Avatar';
 import { startTour, useTourStep } from './ui/tour';
 import { takeTourRequest, inDemoMode, onSampleData, exitDemo } from './demo/mode';
+// v0.13: theme switch in the top bar of every screen
+import { ThemeButton, ThemePickerHost, openThemePicker, Swatch } from './ui/components/ThemePicker';
+import { useLook, themeDef, shownTheme } from './ui/look';
 
 /**
  * v0.11 app structure: a bottom tab bar (Home, Leads, a big centre Scan button, Cards, Menu). Scan opens a sheet
@@ -83,13 +86,26 @@ function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a
   return (
     <div className="app shell">
       {/* v0.11: sample data is always marked, with the tour and (in demo mode) the way back to real data */}
-      {onSampleData() && !touring && (
+      {/* v0.12: {onSampleData() && !touring && (
         <div className="sample-bar">
           <span className="grow mono">{inDemoMode() ? 'demo mode · sample data' : 'preview · sample data'}</span>
           <button className="link" onClick={startTour}>Tour</button>
           {inDemoMode() && <button className="link" onClick={() => void exitDemo()}>Exit demo</button>}
         </div>
-      )}
+      )} */}
+      {/* v0.13: one top bar on every screen: the app name, the sample-data note (with Tour and Exit demo) and the theme switch */}
+      <header className="appbar">
+        <span className="appbar-brand mono">BCS</span>
+        {onSampleData() && !touring && (
+          <span className="appbar-sample">
+            <span className="mono">{inDemoMode() ? 'demo · sample data' : 'sample data'}</span>
+            <button className="link" onClick={startTour}>Tour</button>
+            {inDemoMode() && <button className="link" onClick={() => void exitDemo()}>Exit</button>}
+          </span>
+        )}
+        <span className="grow" />
+        <ThemeButton />
+      </header>
       {/* v0.11 base: <main className="content" key={screen + '/' + (a ?? '')}>{view}</main> */}
       <main className="content" key={screen + '/' + (a ?? '')}>
         <Suspense fallback={<div className="screen"><p className="muted mono">&gt; loading_</p></div>}>{view}</Suspense>
@@ -111,7 +127,21 @@ function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a
       <ScanSheet open={!!scan} voice={scan === 'voice'} onClose={() => setScan(false)} />
       {/* v0.11 base: <BitFab /> */}
       {touring ? <Tour /> : <BitFab />}
+      <ThemePickerHost />
     </div>
+  );
+}
+
+/** v0.13: Menu row that opens the theme picker and shows the current look */
+function ThemeRow() {
+  useLook();
+  const t = themeDef(shownTheme());
+  return (
+    <button className="mrow" onClick={openThemePicker}>
+      <span className="mrow-ic"><Swatch t={t} size="dot" /></span>
+      <span className="grow"><b>Theme</b><small>Now: {t.label} · Neon Grid, Dark or Light</small></span>
+      <Icon name="chevron" size={18} className="muted" />
+    </button>
   );
 }
 
@@ -154,6 +184,8 @@ function More({ toReview }: { toReview: number }) {
       </div>
       <h2>App</h2>
       <div className="mgroup">
+        {/* v0.13: the theme picker, with the current look */}
+        <ThemeRow />
         {item('settings', 'settings', 'Settings', 'Look, fields, lead IDs, AI models, duplicates')}
         {item('profile', 'pen', 'Profile', 'Your name on every lead and card you add or change')}
         {item('help', 'note', 'Help guide', 'How every part of the app works')}

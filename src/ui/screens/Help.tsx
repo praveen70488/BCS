@@ -18,7 +18,9 @@ const SECTIONS: Sec[] = [
   { id: 'scan', icon: 'scan', title: 'Scanning cards and codes', body: [
     'Tap the big Scan button. Pick Card photo for one card, Front and back for a two-sided card, Batch for up to 6 cards in one photo, QR or barcode, From gallery, Voice note, or Type it in.',
     'Hold the card flat in good light and fill the frame. Scans are read in the background, so you can keep scanning.',
-    'Handwritten cards and notes are read too. Check them in Review, as handwriting is harder to read.'] },
+    // v0.13: 'Handwritten cards and notes are read too. Check them in Review, as handwriting is harder to read.'] },
+    'Handwritten cards and notes are read too. Check them in Review, as handwriting is harder to read.',
+    'Right after each scan, a quick step asks for lead quality, opportunity type, a note and a voice note. Everything is saved the moment you enter it, even if you close the app. Skip anything; it stays as a reminder on the lead. Turn the step off in Settings.'] },
   { id: 'review', icon: 'inbox', title: 'Review', body: [
     'Every scan waits in Review until you save it. The Scan button shows how many are waiting.',
     'Each field shows where it came from. Fix anything, pick quality, type and status, then save.',
@@ -45,6 +47,8 @@ const SECTIONS: Sec[] = [
     'Each phone keeps its own lead ID prefix, so IDs never clash. Who added or changed what shows in each lead\'s History.'] },
   { id: 'profile', icon: 'settings', title: 'Profile and settings', body: [
     'Profile: your name, email, phone, role and team. Only your name is shared with linked phones.',
+    // v0.13: 'Settings: themes, Bit and his voice, quotes and emoji, custom fields, dropdown values, lead ID format, required fields and AI models.'] },
+    'Theme: tap the theme button at the top right of any screen to pick Neon Grid, Dark, Light or Phone setting. It is also in the Menu and Settings.',
     'Settings: themes, Bit and his voice, quotes and emoji, custom fields, dropdown values, lead ID format, required fields and AI models.'] },
   { id: 'bit', icon: 'bolt', title: 'Bit, the buddy bot', body: [
     'Bit floats above the tab bar. A dot means he has something to tell you about this screen. Tap him for tips, a quote or help.',

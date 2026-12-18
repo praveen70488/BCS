@@ -21,23 +21,47 @@ import { useSyncExternalStore } from 'react';
  * (theme.css). `style` picks the family of extra touches (grid, scan lines, terminal type) that goes with it.
  * "Phone setting" follows the phone between Light and Dark.
  */
-export interface ThemeDef { id: string; label: string; mode: 'dark' | 'light'; style: 'plain' | 'neon'; bar: string }
+// v0.12: export interface ThemeDef { id: string; label: string; mode: 'dark' | 'light'; style: 'plain' | 'neon'; bar: string }
+// v0.12: export const THEMES: ThemeDef[] = [
+// v0.12:   { id: 'light', label: 'Light', mode: 'light', style: 'plain', bar: '#f4f6f9' },
+// v0.12:   { id: 'dark', label: 'Dark', mode: 'dark', style: 'plain', bar: '#101318' },
+// v0.12:   { id: 'neon', label: 'Neon Grid', mode: 'dark', style: 'neon', bar: '#05080a' }
+// v0.12: ];
+/**
+ * v0.13: each theme also carries a short description and swatch colours, so the theme picker can show a small
+ * preview of it (background, card, accent, text). Neon Grid is listed first because it is the default look.
+ */
+export interface ThemeDef {
+  id: string; label: string; mode: 'dark' | 'light'; style: 'plain' | 'neon'; bar: string;
+  desc: string; sw: { bg: string; card: string; accent: string; text: string };
+}
 export const THEMES: ThemeDef[] = [
-  { id: 'light', label: 'Light', mode: 'light', style: 'plain', bar: '#f4f6f9' },
-  { id: 'dark', label: 'Dark', mode: 'dark', style: 'plain', bar: '#101318' },
-  { id: 'neon', label: 'Neon Grid', mode: 'dark', style: 'neon', bar: '#05080a' }
+  { id: 'neon', label: 'Neon Grid', mode: 'dark', style: 'neon', bar: '#05080a', desc: 'Hacker look: green glow, grid and terminal type',
+    sw: { bg: '#05080a', card: '#0d171b', accent: '#00ff9c', text: '#e2f3ee' } },
+  { id: 'dark', label: 'Dark', mode: 'dark', style: 'plain', bar: '#101318', desc: 'Clean, standard dark',
+    sw: { bg: '#101318', card: '#181c23', accent: '#60a5fa', text: '#e5e7eb' } },
+  { id: 'light', label: 'Light', mode: 'light', style: 'plain', bar: '#f4f6f9', desc: 'Clean, standard light',
+    sw: { bg: '#f4f6f9', card: '#ffffff', accent: '#2563eb', text: '#1f2937' } }
 ];
+/** v0.13: the look the app opens in until someone picks another */
+export const DEFAULT_THEME = 'neon';
 export type ThemePref = 'system' | string;
 // v0.10: export interface Look { theme: ThemePref; buddy: boolean }
 /** v0.11: voice = Bit reads his messages out loud; fun = quotes, emoji and flower touches */
-export interface Look { theme: ThemePref; buddy: boolean; voice: boolean; fun: boolean }
+// v0.12: export interface Look { theme: ThemePref; buddy: boolean; voice: boolean; fun: boolean }
+/** v0.13: picked = a theme was chosen by hand (so the one-time switch to Neon Grid never overrides a choice) */
+export interface Look { theme: ThemePref; buddy: boolean; voice: boolean; fun: boolean; picked?: boolean }
 
 const KEY = 'bcs.look';
 // v0.10: let mem: Look = { theme: 'system', buddy: true };
-let mem: Look = { theme: 'system', buddy: true, voice: true, fun: true };
+// v0.12: let mem: Look = { theme: 'system', buddy: true, voice: true, fun: true };
+let mem: Look = { theme: DEFAULT_THEME, buddy: true, voice: true, fun: true };
 try {
   const raw = localStorage.getItem(KEY);
   if (raw) mem = { ...mem, ...JSON.parse(raw) };
+  // v0.13: before v0.13 there was no visible theme switch, so a stored theme was not a real choice:
+  // open in Neon Grid once, then remember whatever is picked from now on
+  if (!mem.picked) mem = { ...mem, theme: DEFAULT_THEME };
 } catch { /* storage blocked: keep the defaults */ }
 
 const subs = new Set<() => void>();
@@ -67,7 +91,9 @@ function apply() {
 
 export function getLook(): Look { return mem; }
 export function setLook(p: Partial<Look>) {
-  mem = { ...mem, ...p };
+  // v0.12: mem = { ...mem, ...p };
+  // v0.13: any theme set from here on is a choice, so it is kept
+  mem = { ...mem, ...p, ...(p.theme ? { picked: true } : {}) };
   try { localStorage.setItem(KEY, JSON.stringify(mem)); } catch { /* storage blocked */ }
   apply();
   subs.forEach((f) => f());

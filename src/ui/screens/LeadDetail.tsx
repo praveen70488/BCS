@@ -27,6 +27,9 @@ import type { Lead } from '../../db/types';
  * edits of quality, type and status, open in bottom sheets so you never leave the lead.
  * `action` "add" (from the address, such as lead/ID/notes/add) opens the add sheet of that tab straight away.
  */
+// v0.13: reminders for what was skipped after the scan
+import { FOLLOW_LABELS } from '../../services/followUp';
+
 const TABS = ['info', 'notes', 'voice', 'cards', 'qr', 'history'] as const;
 type Sh = '' | 'note' | 'voice' | 'card' | 'quick' | 'more';
 
@@ -148,6 +151,19 @@ export default function LeadDetail({ leadId, tab = 'info', action }: { leadId: s
       </section>
 
       <PresenceBanner leadId={leadId} />
+      {/* v0.13: details skipped in the quick step after the scan, until they are added (or dismissed) */}
+      {(() => {
+        const left = (lead.followSkip ?? []).filter((k) => (k === 'note' ? !notes.length : k === 'voice' ? !voice.length : k === 'quality' ? !lead.leadQuality : k === 'type' ? !lead.opportunityType : false));
+        if (!left.length) return null;
+        const open = (k: string) => setSheet(k === 'note' ? 'note' : k === 'voice' ? 'voice' : 'quick');
+        return (
+          <div className="remind">
+            <p className="remind-t"><Icon name="bolt" size={16} /> <span className="grow">Skipped after the scan, still to add:</span>
+              <button className="link small" onClick={() => void db.leads.update(lead.id, { followSkip: [] })}>Dismiss</button></p>
+            <div className="chips">{left.map((k) => <button key={k} className="chip" onClick={() => open(k)}>＋ {FOLLOW_LABELS[k] ?? k}</button>)}</div>
+          </div>
+        );
+      })()}
       {lead.missingFields.length > 0 && (
         <button className="alertbar" onClick={() => go('edit/' + encodeURIComponent(leadId))}>
           <Icon name="bolt" size={18} /> <span className="grow">Missing: <b>{lead.missingFields.map((f) => FIELD_LABELS[f] ?? f).join(', ')}</b></span> <span className="small">Fill now ›</span>

@@ -136,7 +136,11 @@ async function processDraft(d: Draft) {
         await setStep(d.id, `Reading card ${i + 1} of ${regions.length}`);
         const box = padRegion(r, src.width, src.height);
         const crop = await cropBlob(src.blob, box);
-        const child: Draft = { id: uid(), createdAt: d.createdAt + i + 1, updatedAt: Date.now(), kind: 'card', status: 'processing', sources: [], cards: [], parentId: d.id };
+        // v0.13: const child: Draft = { id: uid(), createdAt: d.createdAt + i + 1, updatedAt: Date.now(), kind: 'card', status: 'processing', sources: [], cards: [], parentId: d.id };
+        // v0.13: each card cut from the photo gets the note, voice notes, quality and type given after the scan so far
+        const now = await db.drafts.get(d.id);
+        const child: Draft = { id: uid(), createdAt: d.createdAt + i + 1, updatedAt: Date.now(), kind: 'card', status: 'processing', sources: [], cards: [], parentId: d.id,
+          followUp: now?.followUp, voice: now?.voice, voicePartial: now?.voicePartial };
         await db.drafts.add(child);
         const shifted = r.lines.map((l) => ({ ...l, x: l.x - box.x, y: l.y - box.y }));
         // v0.2: await finish(child, [{ blob: crop, side: 'F' }], shifted, s.defaultCountry);

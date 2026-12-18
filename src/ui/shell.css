@@ -296,3 +296,51 @@ h1 .count{font-size:12px}
 .help-b{padding:0 14px 12px 62px}
 .help-b p{margin:0 0 8px;font-size:14px;line-height:1.55;color:var(--text)}
 @media (prefers-reduced-motion:reduce){.tour,.tour-hl{animation:none}}
+
+/* v0.13: top bar on every screen with the theme switch (scrolls away with the page, so the screens' own sticky tools stay on top) */
+.appbar{position:relative;z-index:26;display:flex;align-items:center;gap:10px;padding:calc(8px + env(safe-area-inset-top)) 14px 8px;
+  border-bottom:1px solid var(--line);background:var(--sheet)}
+.appbar-brand{font-weight:800;letter-spacing:.12em;color:var(--accent);font-size:13px}
+.appbar-sample{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);min-width:0}
+.appbar-sample .mono{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.appbar-sample .link{font-size:12px;font-weight:700;padding:0}
+@media (min-width:900px){.appbar{margin-left:100px}}
+.tp-wrap{position:relative;flex:none}
+.tp-btn{display:flex;align-items:center;gap:7px;height:36px;padding:0 12px 0 6px;border-radius:999px;border:1px solid var(--accent);
+  background:var(--card-solid);color:var(--text);font:600 13px/1 inherit;cursor:pointer;box-shadow:0 0 0 3px rgba(var(--a-rgb),.12);transition:transform .12s}
+.tp-btn:active{transform:scale(.95)}
+.tp-caret{color:var(--accent);font-size:11px}
+.tp-dot{display:inline-block;width:24px;height:24px;border-radius:50%;border:1px solid;flex:none}
+.tp-hint{position:absolute;right:0;top:calc(100% + 10px);width:230px;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:14px;
+  border:1px solid var(--accent);background:var(--sheet);color:var(--text);font:500 13px/1.35 inherit;text-align:left;cursor:pointer;
+  box-shadow:0 12px 34px rgba(0,0,0,.35);animation:bcs-pop .22s ease-out;z-index:40}
+.tp-hint::before{content:"";position:absolute;right:22px;top:-7px;width:12px;height:12px;background:var(--sheet);border-left:1px solid var(--accent);border-top:1px solid var(--accent);transform:rotate(45deg)}
+.tp-hint .buddy-bot{width:34px;height:34px;flex:none}
+.tp-list{display:grid;gap:10px;margin-bottom:6px}
+.tp-opt{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;border:1.5px solid var(--line-2);background:var(--card-solid);color:var(--text);text-align:left;cursor:pointer;font:inherit}
+.tp-opt.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(var(--a-rgb),.16)}
+.tp-opt b{display:block;font-size:15px;color:var(--head)}
+.tp-opt small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+.tp-tick{width:22px;flex:none;text-align:center;color:var(--accent);font-weight:800;font-size:18px}
+.tp-sw{position:relative;flex:none;width:74px;height:54px;border-radius:11px;overflow:hidden;display:grid;place-items:center;border:1px solid rgba(128,128,128,.28)}
+.tp-sw.neon{background-image:linear-gradient(rgba(0,255,156,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(0,255,156,.10) 1px,transparent 1px)!important;background-size:9px 9px!important}
+.tp-sw-card{width:54px;height:34px;border-radius:7px;border:1px solid;padding:6px;display:flex;flex-direction:column;gap:4px;box-sizing:border-box}
+.tp-sw-line{display:block;height:3px;border-radius:2px}
+.tp-sw-btn{display:block;width:18px;height:5px;border-radius:3px;margin-top:auto}
+.tp-split{display:flex;padding:0;border:none}
+.tp-split .tp-sw{width:37px;height:54px;border-radius:0;border:none}
+.tp-split .tp-sw-card{width:28px}
+
+/* v0.13: quick follow-up step after a scan, and reminders for what was skipped */
+.fu-status{display:flex;align-items:center;gap:8px;margin:0 0 6px;padding:8px 10px;border-radius:12px;background:rgba(var(--a-rgb),.08);border:1px solid var(--line)}
+.fu-ok{color:var(--accent);font-weight:800}
+.fu-saved{font-size:11.5px;color:var(--accent);white-space:nowrap}
+.fu-saved.busy{color:var(--muted)}
+.fu-label{margin:14px 0 6px;font-weight:700;font-size:13px;color:var(--head);display:flex;align-items:center;gap:8px}
+.fu-chips{gap:6px}
+.fu-note{width:100%;box-sizing:border-box;min-height:76px;font:inherit;font-size:15px;padding:10px 12px;border-radius:12px;border:1px solid var(--line-2);background:var(--field,var(--card-solid));color:var(--text);resize:vertical}
+.fu-actions{display:flex;gap:8px;margin-top:16px}
+.fu-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.remind{margin:10px 0;padding:10px 12px;border-radius:14px;border:1px dashed var(--accent);background:rgba(var(--a-rgb),.06)}
+.remind-t{display:flex;align-items:center;gap:6px;margin:0 0 8px;font-size:13.5px;font-weight:600}
+.remind .chips{gap:6px}

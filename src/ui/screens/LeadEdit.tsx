@@ -16,6 +16,8 @@ import { detectContext, leadNotesText, newSuggestions, applyDetection, autoFill 
 import NoteSuggestions from '../components/NoteSuggestions';
 import { SourceBadge } from '../components/Badge';
 import PresenceBanner from '../components/PresenceBanner';
+// v0.13: answers from the quick step after the scan
+import { draftVoice } from '../../services/followUp';
 
 type Texts = { emailsText: string; phonesText: string; webText: string };
 
@@ -50,7 +52,18 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
       if (!d) return;
       setDraft(d);
       const f = d.fields ?? {};
-      setLead((l) => ({ ...l, ...f, fieldSources: { ...l.fieldSources, ...(f.fieldSources ?? {}) } }));
+      // v0.12: setLead((l) => ({ ...l, ...f, fieldSources: { ...l.fieldSources, ...(f.fieldSources ?? {}) } }));
+      // v0.13: quality, type and the note given right after the scan fill the form; what was skipped becomes a reminder
+      const fu = d.followUp;
+      const picked: Partial<Lead> = {};
+      if (fu?.quality) picked.leadQuality = fu.quality;
+      if (fu?.type) picked.opportunityType = fu.type;
+      setLead((l) => ({
+        ...l, ...f, ...picked,
+        ...(fu ? { followSkip: fu.skipped ?? ['note', 'voice', 'quality', 'type'] } : {}),
+        fieldSources: { ...l.fieldSources, ...(f.fieldSources ?? {}), ...Object.fromEntries(Object.keys(picked).map((k) => [k, { from: 'manual' as const }])) }
+      }));
+      if (fu?.note) setNote((n) => n || fu.note || '');
       setEmailsText((f.emails ?? []).map((e) => e.value).join(', '));
       setPhonesText((f.phones ?? []).map((p) => p.display + (p.ext ? ` x${p.ext}` : '')).join(', '));
       setWebText((f.websites ?? []).join(', '));
@@ -126,7 +139,10 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
     // v0.2: cards and voice from a scan draft; the draft is removed once it is saved
     if (draft) {
       for (const c of draft.cards) await addCard(id, c.blob, c.side, { thumb: c.thumb, ocrText: c.ocrText, dHash: c.dHash, scanEngine: draft.engine });
-      for (const v of draft.voice ?? []) await addVoice(id, v.blob, v.durationSec);
+      // v0.12: for (const v of draft.voice ?? []) await addVoice(id, v.blob, v.durationSec);
+      // v0.13: read the draft again, so a voice note finished (or cut short) after the form opened is kept too
+      const fresh = (await db.drafts.get(draft.id)) ?? draft;
+      for (const v of draftVoice(fresh)) await addVoice(id, v.blob, v.durationSec);
       await db.drafts.delete(draft.id);
       setDraft(null);
     }

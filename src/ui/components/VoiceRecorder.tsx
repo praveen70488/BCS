@@ -2,7 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { DEMO } from '../../demo/flag';
 
 /** Records a voice note with MediaRecorder (opus/webm, or mp4 on iOS Safari). */
-export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, durationSec: number) => void }) {
+// v0.12: export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, durationSec: number) => void }) {
+/**
+ * v0.13: onProgress gets the recording so far every second, so it can be saved while it is still running.
+ * Closing the screen mid-recording now stops and keeps the recording (onDone) instead of dropping it.
+ */
+export default function VoiceRecorder({ onDone, onProgress }: { onDone: (blob: Blob, durationSec: number) => void; onProgress?: (blob: Blob, durationSec: number) => void }) {
   const [state, setState] = useState<'idle' | 'rec' | 'paused'>('idle');
   const [secs, setSecs] = useState(0);
   const [err, setErr] = useState('');
@@ -11,7 +16,12 @@ export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, duratio
   const timer = useRef<number | undefined>(undefined);
   const secsRef = useRef(0);
 
-  useEffect(() => () => { window.clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
+  // v0.12: useEffect(() => () => { window.clearInterval(timer.current); rec.current?.stream.getTracks().forEach((t) => t.stop()); }, []);
+  useEffect(() => () => {
+    window.clearInterval(timer.current);
+    if (rec.current && rec.current.state !== 'inactive') rec.current.stop(); // onstop saves it and releases the mic
+    else rec.current?.stream.getTracks().forEach((t) => t.stop());
+  }, []);
 
   async function start() {
     setErr('');
@@ -20,7 +30,12 @@ export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, duratio
       const type = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'].find((t) => MediaRecorder.isTypeSupported(t));
       const r = new MediaRecorder(stream, type ? { mimeType: type } : undefined);
       chunks.current = [];
-      r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+      // v0.12: r.ondataavailable = (e) => e.data.size && chunks.current.push(e.data);
+      r.ondataavailable = (e) => {
+        if (!e.data.size) return;
+        chunks.current.push(e.data);
+        if (r.state !== 'inactive') onProgress?.(new Blob(chunks.current, { type: r.mimeType || 'audio/webm' }), secsRef.current);
+      };
       r.onstop = () => {
         stream.getTracks().forEach((t) => t.stop());
         const blob = new Blob(chunks.current, { type: r.mimeType || 'audio/webm' });

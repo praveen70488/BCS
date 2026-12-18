@@ -7,6 +7,8 @@ import { enqueueScan, addCodeDraft } from '../../services/scanQueue';
 import { readCodes } from '../../services/codes';
 import { grayFrame, meanAbsDiff, sharpness } from '../../utils/image';
 import { DEMO } from '../../demo/flag';
+// v0.13: quick follow-up after each scan
+import FollowUpSheet from '../components/FollowUpSheet';
 
 // v0.9: preview build only; which sample card or code the next sample shot uses
 let demoN = 0;
@@ -36,6 +38,10 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
   const [lastCode, setLastCode] = useState<{ text: string; format: string; contact: boolean } | null>(null);
   const waiting = useLiveQuery(() => db.drafts.where('status').anyOf('queued', 'processing').count(), [], 0);
   const ready = useLiveQuery(() => db.drafts.where('status').anyOf('ready', 'failed').count(), [], 0);
+  // v0.13: the scan the quick follow-up step is open for (note, voice note, quality, type)
+  const [follow, setFollow] = useState<{ id: string; batch?: boolean } | null>(null);
+  const askAfter = useLiveQuery(async () => (await db.settings.get('settings'))?.askAfterScan !== false, [], true);
+  const ask = (id: string | undefined, batch?: boolean) => { if (id && askAfter) setFollow({ id, batch }); };
 
   // start / stop the camera
   useEffect(() => {
@@ -72,10 +78,15 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
   async function handle(blob: Blob) {
     setFlash(true); setTimeout(() => setFlash(false), 150);
     navigator.vibrate?.(30);
-    if (mode === 'single') { await enqueueScan('card', [{ blob, side: 'F' }]); setShots((n) => n + 1); }
-    else if (mode === 'batch') { await enqueueScan('batch-source', [{ blob, side: 'O' }]); setShots((n) => n + 1); }
+    // v0.12: if (mode === 'single') { await enqueueScan('card', [{ blob, side: 'F' }]); setShots((n) => n + 1); }
+    // v0.12: else if (mode === 'batch') { await enqueueScan('batch-source', [{ blob, side: 'O' }]); setShots((n) => n + 1); }
+    // v0.12: else if (!front) setFront(blob);
+    // v0.12: else { await enqueueScan('front-back', [{ blob: front, side: 'F' }, { blob, side: 'B' }]); setFront(null); setShots((n) => n + 1); }
+    // v0.13: the photo is saved first, then the quick follow-up step opens for it
+    if (mode === 'single') { ask(await enqueueScan('card', [{ blob, side: 'F' }])); setShots((n) => n + 1); }
+    else if (mode === 'batch') { ask(await enqueueScan('batch-source', [{ blob, side: 'O' }]), true); setShots((n) => n + 1); }
     else if (!front) setFront(blob);
-    else { await enqueueScan('front-back', [{ blob: front, side: 'F' }, { blob, side: 'B' }]); setFront(null); setShots((n) => n + 1); }
+    else { ask(await enqueueScan('front-back', [{ blob: front, side: 'F' }, { blob, side: 'B' }])); setFront(null); setShots((n) => n + 1); }
   }
 
   async function shoot() { const b = await grab(); if (b) await handle(b); }
@@ -94,6 +105,7 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
       for (const c of found) {
         const r = await addCodeDraft(c);
         setLastCode({ text: c.text, format: c.format, contact: r.isContact });
+        if (r.isContact) ask(r.id); // v0.13
       }
       if (!found.length) setLastCode({ text: 'No QR code or barcode found in that photo.', format: '', contact: false });
       return;
@@ -119,7 +131,9 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
   // auto-capture: shoot when the picture has been still and sharp for a moment, then wait for movement
   useEffect(() => {
     // v0.2: if (!auto || err) return;
-    if (!auto || err || mode === 'qr') return;
+    // v0.12: if (!auto || err || mode === 'qr') return;
+    // v0.13: no auto-capture while the follow-up step is open
+    if (!auto || err || mode === 'qr' || follow) return;
     const W = 96, H = 60;
     const c = document.createElement('canvas'); c.width = W; c.height = H;
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
@@ -139,11 +153,13 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
       }
     }, 150);
     return () => window.clearInterval(id);
-  }, [auto, err, mode, front]);
+  // v0.12: }, [auto, err, mode, front]);
+  }, [auto, err, mode, front, follow]);
 
   // v0.3: QR / barcode mode reads live frames a few times a second
   useEffect(() => {
-    if (mode !== 'qr' || err) return;
+    // v0.12: if (mode !== 'qr' || err) return;
+    if (mode !== 'qr' || err || follow) return;
     const c = document.createElement('canvas');
     const ctx = c.getContext('2d', { willReadFrequently: true })!;
     let busy = false;
@@ -166,11 +182,13 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
           setFlash(true); setTimeout(() => setFlash(false), 150);
           setLastCode({ text: f.text, format: f.format, contact: r.isContact });
           setShots((n) => n + 1);
+          if (r.isContact) { ask(r.id); break; } // v0.13
         }
       } catch { /* keep scanning */ } finally { busy = false; }
     }, 350);
     return () => window.clearInterval(id);
-  }, [mode, err]);
+  // v0.12: }, [mode, err]);
+  }, [mode, err, follow, askAfter]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function pickFiles(files: FileList | null) {
     if (!files?.length) return;
@@ -178,13 +196,21 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
     if (mode === 'qr') {
       for (const f of fs) {
         const found = await readCodes(f).catch(() => []);
-        for (const c of found) await addCodeDraft(c);
+        // v0.12: for (const c of found) await addCodeDraft(c);
+        for (const c of found) { const r = await addCodeDraft(c); if (r.isContact && fs.length === 1 && found.length === 1) ask(r.id); }
         if (!found.length) setLastCode({ text: 'No QR code or barcode found in that photo.', format: '', contact: false });
       }
     } else if (mode === 'front-back') {
-      for (let i = 0; i < fs.length; i += 2) await enqueueScan(fs[i + 1] ? 'front-back' : 'card', fs[i + 1] ? [{ blob: fs[i], side: 'F' }, { blob: fs[i + 1], side: 'B' }] : [{ blob: fs[i], side: 'F' }]);
+      // v0.12: for (let i = 0; i < fs.length; i += 2) await enqueueScan(fs[i + 1] ? 'front-back' : 'card', fs[i + 1] ? [{ blob: fs[i], side: 'F' }, { blob: fs[i + 1], side: 'B' }] : [{ blob: fs[i], side: 'F' }]);
+      // v0.13: one card (front, or front and back) picked from the gallery gets the follow-up step too
+      let last = '';
+      for (let i = 0; i < fs.length; i += 2) last = await enqueueScan(fs[i + 1] ? 'front-back' : 'card', fs[i + 1] ? [{ blob: fs[i], side: 'F' }, { blob: fs[i + 1], side: 'B' }] : [{ blob: fs[i], side: 'F' }]);
+      if (fs.length <= 2) ask(last);
     } else {
-      for (const f of fs) await enqueueScan(mode === 'batch' ? 'batch-source' : 'card', [{ blob: f, side: mode === 'batch' ? 'O' : 'F' }]);
+      // v0.12: for (const f of fs) await enqueueScan(mode === 'batch' ? 'batch-source' : 'card', [{ blob: f, side: mode === 'batch' ? 'O' : 'F' }]);
+      let last = '';
+      for (const f of fs) last = await enqueueScan(mode === 'batch' ? 'batch-source' : 'card', [{ blob: f, side: mode === 'batch' ? 'O' : 'F' }]);
+      if (fs.length === 1) ask(last, mode === 'batch');
     }
     setShots((n) => n + fs.length);
   }
@@ -223,6 +249,7 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
         <p className="muted small center">{shots ? `${shots} taken this session · ` : ''}{waiting ? `${waiting} being read…` : 'Queue is clear'}</p>
       </div>
       <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { void pickFiles(e.target.files); e.target.value = ''; }} />
+      {follow && <FollowUpSheet key={follow.id} draftId={follow.id} batch={follow.batch} onClose={() => setFollow(null)} />}
     </div>
   );
 }

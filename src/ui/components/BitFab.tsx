@@ -8,6 +8,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useBitMsg } from '../bit';
 import { useLook, setLook } from '../look';
 import { Face, TIPS } from './Buddy';
+import { openThemePicker } from './ThemePicker';
 import { go } from '../router';
 import { speak, hush, canSpeak } from '../speech';
 import { randomQuote, MOOD_EMOJI } from '../../content/quotes';
@@ -86,6 +87,8 @@ export default function BitFab() {
             {look.fun && <button className="chip" onClick={() => ask('A quote, please', randomQuote())}>A quote 🌿</button>}
             <button className="chip" onClick={() => ask('What can you do?', HELP)}>What can you do?</button>
             {msg && <button className="chip" onClick={() => ask('What needs me here?', msg.text)}>What needs me?</button>}
+            {/* v0.13: the theme picker is one tap away from Bit too */}
+            <button className="chip" onClick={() => { setOpen(false); openThemePicker(); }}>Change the look 🎨</button>
             <button className="chip" onClick={() => { setOpen(false); go('help'); }}>Help guide</button>
             <button className="chip" onClick={() => { setOpen(false); go('more'); }}>Open menu</button>
             <button className="chip" onClick={() => { setOpen(false); setLook({ buddy: false }); }}>Hide Bit</button>

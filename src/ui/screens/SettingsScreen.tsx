@@ -11,6 +11,7 @@ import ModelsPanel from '../components/ModelsPanel';
 import { APP_VERSION } from '../../services/export';
 // v0.10: import { useLook, setLook, type ThemePref } from '../look';
 import { useLook, setLook, THEMES, type ThemePref } from '../look';
+import { openThemePicker } from '../components/ThemePicker';
 
 const REQ_OPTIONS = ['fullName', 'company', 'contact', 'title', 'emails', 'phones', 'websites', 'leadQuality', 'opportunityType', 'status', 'source', 'eventName', 'city', 'country'];
 const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'picklist', 'multiselect', 'checkbox', 'phone', 'email', 'url'];
@@ -60,10 +61,16 @@ export default function SettingsScreen() {
           <button key={k} className={look.theme === k ? 'on' : ''} onClick={() => setLook({ theme: k })}>{l}</button>
         ))}
       </div>
+      {/* v0.13: the same picker as the top bar, with a preview of each theme */}
+      <button className="btn wide" onClick={openThemePicker}>Open the theme picker (with previews)</button>
       <label className="check"><input type="checkbox" checked={look.buddy} onChange={(e) => setLook({ buddy: e.target.checked })} /> Show Bit, the buddy bot (greetings, scan updates, missing-detail nudges and tips)</label>
       {/* v0.11: Bit's voice and the fun touches */}
       <label className="check"><input type="checkbox" checked={look.voice} disabled={!look.buddy} onChange={(e) => setLook({ voice: e.target.checked })} /> Let Bit speak out loud (uses the phone's own offline voice)</label>
       <label className="check"><input type="checkbox" checked={look.fun} onChange={(e) => setLook({ fun: e.target.checked })} /> Quotes, emoji and flower touches (thought for the day, Bit's moods)</label>
+
+      {/* v0.13 */}
+      <h2>After each scan</h2>
+      <label className="check"><input type="checkbox" checked={s?.askAfterScan !== false} onChange={(e) => void db.settings.update('settings', { askAfterScan: e.target.checked })} /> Ask for a note, voice note, lead quality and opportunity type right after each scan (saved as you go)</label>
 
       <h2>Organisation &amp; device</h2>
       {txt('orgName', 'Organisation name', 'used in export file names')}

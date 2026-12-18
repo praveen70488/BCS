@@ -40,6 +40,8 @@ export interface Lead extends BaseRec {
   fieldSources: Record<string, { from: FieldSource; confidence?: number }>;
   missingFields: string[];
   duplicateOf?: string;
+  /** v0.13: details skipped in the quick step after the scan; shown as reminders until they are added */
+  followSkip?: string[];
   /** v0.6: when each field was last changed (field name, or customFields.<key>), for merging edits from other phones */
   clocks?: Record<string, number>;
   // search / duplicate keys (computed on save)
@@ -134,6 +136,8 @@ export interface Settings {
   autoFillFromNotes?: boolean;
   /** v0.5: read cards with the smart scan model: 'off', 'auto' (only when the card reader is unsure) or 'always' */
   smartScan?: 'off' | 'auto' | 'always';
+  /** v0.13: open the quick step (note, voice, quality, type) right after each scan; on unless turned off */
+  askAfterScan?: boolean;
   duplicateMode: 'block' | 'warn' | 'auto-merge';
   requiredFields: string[];
   fileNamePattern: string;
@@ -163,4 +167,11 @@ export interface Draft {
   unused?: string[];
   engine?: string;
   parentId?: string;
+  /** v0.13: answers given in the quick step right after the scan; saved as they are typed or tapped */
+  followUp?: FollowUp;
+  /** v0.13: a voice note still being recorded, saved every second so a closed or killed app keeps it */
+  voicePartial?: { blob: Blob; durationSec: number };
 }
+/** v0.13: the quick step after a scan. skipped lists what was left out, so the lead can remind about it. */
+export interface FollowUp { note?: string; quality?: string; type?: string; skipped?: FollowItem[]; doneAt?: number }
+export type FollowItem = 'note' | 'voice' | 'quality' | 'type';

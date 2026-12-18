@@ -53,6 +53,15 @@ export default function Review() {
                   {d.status === 'failed' && <span className="bad">{d.error}</span>}
                   {same && <span className="warn-text"> Looks like a card already saved{same.startsWith('draft:') ? ' in another scan' : ` on ${same}`}.</span>}
                 </div>
+                {/* v0.13: what was given right after the scan, so it is clear nothing was lost */}
+                {(d.followUp || d.voice?.length || d.voicePartial) && (
+                  <div className="fu-tags">
+                    {d.followUp?.quality && <span className="tag">{d.followUp.quality}</span>}
+                    {d.followUp?.type && <span className="tag">{d.followUp.type}</span>}
+                    {d.followUp?.note?.trim() && <span className="tag dim">note</span>}
+                    {(d.voice?.length || d.voicePartial) && <span className="tag dim">voice ×{(d.voice?.length ?? 0) + (d.voicePartial ? 1 : 0)}</span>}
+                  </div>
+                )}
               </div>
               <div className="col">
                 {(d.status === 'ready' || d.status === 'failed') && <button className="btn primary" onClick={() => go('new/draft/' + d.id)}>Open</button>}
