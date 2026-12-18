@@ -13,6 +13,8 @@ import '../ui/styles.css';
 import '../ui/theme.css';
 // v0.11: new app structure
 import '../ui/shell.css';
+// v0.12: the clean Light and Dark themes
+import '../ui/plain.css';
 import '../ui/look';
 import { ensureSetup } from '../services/settings';
 import { resumeQueue } from '../services/scanQueue';

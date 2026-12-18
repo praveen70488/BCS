@@ -5,7 +5,9 @@
  * Fonts are the phone's own (no download), so the app stays fully offline.
  */
 /* dark: neon green and cyan on near-black */
-:root,:root[data-bcs-theme=dark]{
+/* v0.10: :root,:root[data-bcs-theme=dark]{ */
+/* v0.12: the hacker look is now the theme "Neon Grid" (id neon) */
+:root,:root[data-bcs-theme=neon]{
   color-scheme:dark;
   --a-rgb:0,255,156;--c-rgb:34,211,238;
   --bg:#05080a;--card:rgba(14,24,28,.72);--card-solid:#0d171b;--sheet:rgba(8,14,17,.95);
@@ -19,7 +21,9 @@
   --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 /* light: a printed terminal, deep green ink on pale mint paper, black keys with green type */
-:root[data-bcs-theme=light]{
+/* v0.10: :root[data-bcs-theme=light]{ */
+/* v0.12: kept for later as neon-light, not offered in Settings */
+:root[data-bcs-theme=neon-light]{
   color-scheme:light;
   --a-rgb:0,150,90;--c-rgb:8,120,150;
   --bg:#eef5f1;--card:rgba(255,255,255,.78);--card-solid:#ffffff;--sheet:rgba(250,253,251,.97);
@@ -125,7 +129,8 @@ input[type=checkbox]{accent-color:var(--accent)}
 .tabbar{background:var(--nav);border-top:1px solid var(--line);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
 .tabbar button{color:var(--nav-off);font-family:var(--mono);font-size:11px;letter-spacing:.04em;position:relative}
 .tabbar button.on{color:var(--accent);text-shadow:var(--glow-text)}
-:root[data-bcs-theme=light] .tabbar button.on{color:#3dffa8}
+/* v0.10: :root[data-bcs-theme=light] .tabbar button.on{color:#3dffa8} */
+:root[data-bcs-theme=neon-light] .tabbar button.on{color:#3dffa8}
 .tabbar button.on::before{content:"";position:absolute;top:0;left:28%;right:28%;height:2px;background:var(--accent);box-shadow:0 0 10px var(--accent)}
 
 /* cards and pictures */
@@ -157,9 +162,12 @@ textarea.code{font-family:var(--mono)}
 }
 
 /* light theme: primary buttons are black keys with green type, like an old terminal */
-:root[data-bcs-theme=light] .btn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8;box-shadow:0 4px 14px rgba(0,60,40,.25)}
-:root[data-bcs-theme=light] .chip.on{background:#0b1a15;border-color:#0b1a15;color:#3dffa8}
-:root[data-bcs-theme=light] body::after{opacity:.6}
+/* v0.10: :root[data-bcs-theme=light] .btn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8;box-shadow:0 4px 14px rgba(0,60,40,.25)} */
+:root[data-bcs-theme=neon-light] .btn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8;box-shadow:0 4px 14px rgba(0,60,40,.25)}
+/* v0.10: :root[data-bcs-theme=light] .chip.on{background:#0b1a15;border-color:#0b1a15;color:#3dffa8} */
+:root[data-bcs-theme=neon-light] .chip.on{background:#0b1a15;border-color:#0b1a15;color:#3dffa8}
+/* v0.10: :root[data-bcs-theme=light] body::after{opacity:.6} */
+:root[data-bcs-theme=neon-light] body::after{opacity:.6}
 
 /* v0.10: Bit, the buddy bot */
 .buddy{position:relative;display:flex;align-items:flex-start;gap:10px;margin:10px 0 14px;padding:10px 34px 10px 10px;
@@ -194,11 +202,13 @@ textarea.code{font-family:var(--mono)}
 @keyframes bcs-hop{50%{transform:translateY(-6px)}}
 @media (prefers-reduced-motion:reduce){.buddy,.bb-led,.bb-eyes,.bb-scan,.mood-party{animation:none}}
 /* v0.10: the camera screen stays dark in both themes, like a viewfinder */
-:root[data-bcs-theme=light] .camera{
+/* v0.10: :root[data-bcs-theme=light] .camera{ */
+:root[data-bcs-mode=light] .camera{
   --a-rgb:0,255,156;--c-rgb:34,211,238;
   --card:rgba(14,24,28,.72);--card-solid:#0d171b;--sheet:rgba(8,14,17,.95);
   --text:#e2f3ee;--head:#f2fffa;--muted:#7f9c95;--line:rgba(0,255,170,.16);--line-2:rgba(0,255,170,.32);
   --accent:#00ff9c;--accent-2:#00d483;--on-accent:#00140b;--cyan:#22d3ee;--field:rgba(0,0,0,.35);
   --glow:0 0 0 1px rgba(0,255,156,.35),0 0 18px rgba(0,255,156,.18);color:var(--text)
 }
-:root[data-bcs-theme=light] .camera .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+/* v0.10 selector: :root[data-bcs-theme=light] .camera .btn.primary */
+:root[data-bcs-mode=light] .camera .btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}

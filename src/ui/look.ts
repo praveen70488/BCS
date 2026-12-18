@@ -11,10 +11,21 @@ import { useSyncExternalStore } from 'react';
  * (:root[data-bcs-theme=<id>] { --bg: …; --accent: … } in theme.css). `mode` says whether it is a dark or a
  * light theme, so shared light/dark rules (data-bcs-mode) apply to it without extra CSS.
  */
-export interface ThemeDef { id: string; label: string; mode: 'dark' | 'light'; bar: string }
+// v0.11: export interface ThemeDef { id: string; label: string; mode: 'dark' | 'light'; bar: string }
+// v0.11: export const THEMES: ThemeDef[] = [
+// v0.11:   { id: 'dark', label: 'Dark', mode: 'dark', bar: '#05080a' },
+// v0.11:   { id: 'light', label: 'Light', mode: 'light', bar: '#eef5f1' }
+// v0.11: ];
+/**
+ * v0.12: three themes. Light and Dark are clean, standard looks (plain.css); Neon Grid is the hacker look
+ * (theme.css). `style` picks the family of extra touches (grid, scan lines, terminal type) that goes with it.
+ * "Phone setting" follows the phone between Light and Dark.
+ */
+export interface ThemeDef { id: string; label: string; mode: 'dark' | 'light'; style: 'plain' | 'neon'; bar: string }
 export const THEMES: ThemeDef[] = [
-  { id: 'dark', label: 'Dark', mode: 'dark', bar: '#05080a' },
-  { id: 'light', label: 'Light', mode: 'light', bar: '#eef5f1' }
+  { id: 'light', label: 'Light', mode: 'light', style: 'plain', bar: '#f4f6f9' },
+  { id: 'dark', label: 'Dark', mode: 'dark', style: 'plain', bar: '#101318' },
+  { id: 'neon', label: 'Neon Grid', mode: 'dark', style: 'neon', bar: '#05080a' }
 ];
 export type ThemePref = 'system' | string;
 // v0.10: export interface Look { theme: ThemePref; buddy: boolean }
@@ -47,6 +58,8 @@ function apply() {
   document.documentElement.setAttribute('data-bcs-theme', shownTheme());
   // v0.11: dark or light family of the theme shown, for rules shared by every light (or dark) theme
   document.documentElement.setAttribute('data-bcs-mode', themeDef().mode);
+  // v0.12: plain (Light, Dark) or neon (Neon Grid) extras
+  document.documentElement.setAttribute('data-bcs-style', themeDef().style);
   const meta = document.querySelector('meta[name="theme-color"]');
   // v0.10: meta?.setAttribute('content', shownTheme() === 'light' ? '#eef5f1' : '#05080a');
   meta?.setAttribute('content', themeDef().bar);

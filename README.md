@@ -92,7 +92,7 @@ npm run preview    # serve the build (service worker active)
 - **Bit:** a floating helper with a small chat (tips, quotes, help). He speaks with the phone's own offline voice; mute him from his panel or Settings.
 - **Help and demo:** a searchable help guide, and an 11-step guided tour. In the installed app the demo runs on a separate sample database (`bcs-demo`); Exit demo deletes it and returns to your own data untouched.
 - **Profile:** name, email, phone, role and team. The name is stamped on every lead, note, voice note and card (Created By and Updated By in exports). Only the name is shared with linked phones.
-- **Themes:** `src/ui/look.ts` holds a `THEMES` list. A new theme is one entry there plus one CSS variables block in `theme.css` keyed by `data-bcs-theme`.
+- **Themes (v0.12):** Light and Dark (clean, `plain.css`) and Neon Grid (the hacker look, `theme.css`). Phone setting follows the phone between Light and Dark. `src/ui/look.ts` holds the `THEMES` list; a new theme is one entry there plus one CSS variables block keyed by `data-bcs-theme`.
 - **Teamwork:** pair with any one teammate and you reach the whole team. Phones pass messages on, then open direct links to each other by themselves (the invitation codes travel through the mesh), so when one phone leaves the rest stay linked. A 5-second heartbeat closes quiet links.
 - **Bluetooth plan for the APK:** a Capacitor plugin wrapping Google Nearby Connections (Bluetooth plus Wi-Fi Direct, no router needed) will carry the same sync messages, so the engine does not change. Until then, pairing needs one shared Wi-Fi or a phone hotspot.
 

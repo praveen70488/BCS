@@ -15,7 +15,8 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
     linear-gradient(var(--grid) 1px,transparent 1px) 0 0/100% 28px,
     linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/28px 100%}
 .panel,.row,.leadrow,.tile,.note,.dupcard,.colrow{-webkit-backdrop-filter:none;backdrop-filter:none;background:var(--card-solid)}
-:root[data-bcs-mode=dark] .panel,:root[data-bcs-mode=dark] .note,:root[data-bcs-mode=dark] .row{background:rgba(13,23,27,.92)}
+/* v0.11: :root[data-bcs-mode=dark] .panel,:root[data-bcs-mode=dark] .note,:root[data-bcs-mode=dark] .row{background:rgba(13,23,27,.92)} */
+:root[data-bcs-style=neon][data-bcs-mode=dark] .panel,:root[data-bcs-style=neon][data-bcs-mode=dark] .note,:root[data-bcs-style=neon][data-bcs-mode=dark] .row{background:rgba(13,23,27,.92)}
 .screen{animation:bcs-in .18s ease-out;will-change:auto}
 
 /* --- shell --- */
@@ -42,7 +43,8 @@ h1 .count{font-size:12px}
   font:500 10.5px var(--mono);letter-spacing:.04em;transition:color .15s,transform .12s}
 .tabbar2 button:active{transform:scale(.92)}
 .tabbar2 button.on{color:var(--accent)}
-:root[data-bcs-mode=light] .tabbar2 button.on{color:#3dffa8}
+/* v0.11: :root[data-bcs-mode=light] .tabbar2 button.on{color:#3dffa8} */
+:root[data-bcs-theme=neon-light] .tabbar2 button.on{color:#3dffa8}
 .tabbar2 button.on::after{content:"";position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
 .tabbar2 button.on .tl{opacity:0}
 .scan-btn .scan-ring{width:62px;height:62px;margin-top:-34px;border-radius:20px;display:grid;place-items:center;transform:rotate(0);
@@ -67,7 +69,8 @@ h1 .count{font-size:12px}
 .iconbtn:active{transform:scale(.92)}
 .iconbtn.on{border-color:var(--accent);color:var(--accent);box-shadow:var(--glow)}
 .iconbtn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-:root[data-bcs-mode=light] .iconbtn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8}
+/* v0.11: :root[data-bcs-mode=light] .iconbtn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8} */
+:root[data-bcs-theme=neon-light] .iconbtn.primary{background:#0b1a15;border-color:#0b1a15;color:#3dffa8}
 
 /* --- home dashboard --- */
 .dash-head{display:flex;align-items:flex-start;gap:10px;margin-bottom:12px}
