@@ -91,3 +91,27 @@ export async function showFile(name: string, blob: Blob) {
   }
   row.appendChild(close);
 }
+
+/**
+ * v0.9 fix: if anything fails while the preview starts, show the reason on the page instead of a blank screen,
+ * so a phone without developer tools still tells us what went wrong.
+ */
+export function showStartError(msg: string) {
+  let box = document.getElementById('demo-err');
+  if (!box) {
+    box = document.createElement('div');
+    box.id = 'demo-err';
+    box.style.cssText = 'margin:12px;padding:12px;border-radius:10px;background:#fee2e2;color:#7f1d1d;font:13px/1.45 system-ui,sans-serif;white-space:pre-wrap;word-break:break-word';
+    const root = document.getElementById('root');
+    (root?.parentNode ?? document.body).insertBefore(box, root ?? null);
+  }
+  box.textContent = (box.textContent ? box.textContent + '\n' : 'The preview hit a problem:\n') + msg.slice(0, 600);
+}
+
+export function catchStartErrors() {
+  addEventListener('error', (e) => showStartError(String((e as ErrorEvent).message || (e as ErrorEvent).error || 'Unknown error')));
+  addEventListener('unhandledrejection', (e) => {
+    const r = (e as PromiseRejectionEvent).reason;
+    showStartError(String(r?.stack ?? r?.message ?? r));
+  });
+}

@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import { viteSingleFile } from 'vite-plugin-singlefile';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import { readdirSync, rmSync } from 'node:fs';
+// v0.9: import { readdirSync, rmSync } from 'node:fs';
+import { readdirSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,8 +29,39 @@ const demoEntry = {
   name: 'bcs-demo-entry',
   // 'pre' so the swap happens before Vite reads the entry script
   transformIndexHtml: { order: 'pre' as const, handler: (html: string) => html
-    .replace('/src/main.tsx', '/src/demo/main.ts')
+    // v0.9: .replace('/src/main.tsx', '/src/demo/main.ts')
+    .replace('/src/main.tsx', '/src/demo/main.tsx')
     .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.9</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+};
+
+/**
+ * v0.9 fix: the preview never runs the card reader or the AI and voice workers, so they are left out of its
+ * single-file build (they would add about 200 MB). The normal build is not touched.
+ */
+const demoLeaveOutHeavy = {
+  name: 'bcs-demo-leave-out-heavy',
+  enforce: 'pre' as const,
+  resolveId(id: string) {
+    if (id === '@paddleocr/paddleocr-js') return fileURLToPath(new URL('./src/demo/heavy-stub.ts', import.meta.url));
+    return null;
+  },
+  transform(code: string, id: string) {
+    if (!/src[\\/]services[\\/](localAi|speech)\.ts$/.test(id)) return null;
+    return code.replace(/new Worker\(new URL\('\.\.\/workers\/[a-z]+\.worker\.ts', import\.meta\.url\), \{ type: 'module' \}\)/g,
+      "(() => { throw new Error('Not available in the preview'); })()");
+  }
+};
+
+/**
+ * v0.9 fix: the page host refuses a page holding the U+FFFD character, which some libraries use as text.
+ * Inside the inlined scripts it is written as the escape \uFFFD instead, which means the same thing.
+ */
+const demoEscapeFffd = {
+  name: 'bcs-demo-escape-fffd',
+  closeBundle() {
+    const f = join(OUT_DIR, 'index.html');
+    try { writeFileSync(f, readFileSync(f, 'utf8').replace(/\uFFFD/g, '\\uFFFD')); } catch { /* no page built */ }
+  }
 };
 
 export default defineConfig({
@@ -41,7 +74,9 @@ export default defineConfig({
   plugins: [
     react(),
     dropUnusedOrtWasm,
-    ...(DEMO_BUILD ? [demoEntry] : []),
+    // v0.9: ...(DEMO_BUILD ? [demoEntry] : []),
+    // v0.9 fix: the preview is built as one HTML file, so it never has to load a second file
+    ...(DEMO_BUILD ? [demoLeaveOutHeavy, demoEntry, viteSingleFile(), demoEscapeFffd] : []),
     // v0.8: VitePWA({ ... }) was always on; v0.9 leaves it out of the preview build
     !DEMO_BUILD && VitePWA({
       registerType: 'autoUpdate',

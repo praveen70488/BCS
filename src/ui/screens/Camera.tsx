@@ -85,7 +85,9 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
     const f = await import('../../demo/fake');
     if (mode === 'qr') {
       const { generateCode } = await import('../../services/codes');
-      const code = demoN++ % 2 === 0 ? { type: 'qrcode' as const, text: s.SAMPLE_VCARD.replace('Neha', 'Kavya').replace('Gupta', 'Rao').replace(/neha\.gupta/, 'kavya.rao') } : { type: 'code128' as const, text: 'SKU-48213' };
+      // v0.9: const code = demoN++ % 2 === 0 ? { type: 'qrcode' as const, text: s.SAMPLE_VCARD.replace('Neha', 'Kavya').replace('Gupta', 'Rao').replace(/neha\.gupta/, 'kavya.rao') } : { type: 'code128' as const, text: 'SKU-48213' };
+      // v0.9 fix: replace every mention, so the sample contact is Kavya Rao throughout
+      const code = demoN++ % 2 === 0 ? { type: 'qrcode' as const, text: s.SAMPLE_VCARD.replace(/Neha/g, 'Kavya').replace(/Gupta/g, 'Rao').replace(/neha\.gupta/g, 'kavya.rao') } : { type: 'code128' as const, text: 'SKU-48213' };
       const img = await generateCode(code.type, code.text, 6);
       const found = await readCodes(img).catch(() => []);
       for (const c of found) {

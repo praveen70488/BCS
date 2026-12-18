@@ -102,6 +102,9 @@ export async function cachedFileUrl(packId: string, key: string): Promise<string
 }
 
 export async function storageEstimate(): Promise<{ usedMB: number; quotaMB: number } | null> {
-  const e = await navigator.storage?.estimate?.();
+  // v0.9 fix: some pages (an embedded preview, private browsing) refuse the size check; show no figure then
+  // v0.9: const e = await navigator.storage?.estimate?.();
+  let e: StorageEstimate | undefined;
+  try { e = await navigator.storage?.estimate?.(); } catch { return null; }
   return e ? { usedMB: Math.round((e.usage ?? 0) / 1048576), quotaMB: Math.round((e.quota ?? 0) / 1048576) } : null;
 }
