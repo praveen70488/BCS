@@ -14,6 +14,14 @@ const css = `
 .demo-sheet img{max-width:100%;border-radius:8px}.demo-sheet .row{display:flex;gap:8px;margin-top:12px}
 .demo-sheet button{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #ccc;background:#fff;font-size:15px}.demo-sheet button.p{background:#111827;color:#fff;border-color:#111827}
 @media(prefers-color-scheme:dark){.demo-sheet{background:#1f2937;color:#f3f4f6}.demo-sheet .m{color:#9ca3af}.demo-sheet pre{background:#111827}.demo-sheet button{background:#374151;color:#fff;border-color:#4b5563}.demo-sheet td,.demo-sheet th{border-color:#4b5563}}
+/* v0.10: the preview's own bits follow the app's hacker theme (rules above are the v0.9 look) */
+.demo-bar{background:var(--card);color:var(--text);border-bottom:1px solid var(--line-2);font-family:var(--mono);font-size:12px;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.demo-bar b{color:var(--accent)}.demo-bar button{color:var(--muted)}
+.demo-toast{background:var(--sheet);color:var(--text);border:1px solid var(--line-2);box-shadow:var(--glow);font-family:var(--mono);font-size:13px}
+.demo-sheet,.demo-sheet button{background:var(--sheet);color:var(--text);border-color:var(--line-2)}
+.demo-sheet .m{color:var(--muted)}.demo-sheet pre{background:var(--field);border:1px solid var(--line);font-family:var(--mono)}
+.demo-sheet td,.demo-sheet th{border-color:var(--line-2)}.demo-sheet h3{font-family:var(--mono);color:var(--accent)}
+.demo-sheet button.p{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 `;
 
 export function installDemoUi() {

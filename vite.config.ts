@@ -31,7 +31,7 @@ const demoEntry = {
   transformIndexHtml: { order: 'pre' as const, handler: (html: string) => html
     // v0.9: .replace('/src/main.tsx', '/src/demo/main.ts')
     .replace('/src/main.tsx', '/src/demo/main.tsx')
-    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.9</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.10</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. A dark or light neon terminal look with Bit, a friendly robot helper. Lead capture app, card scanner, mini CRM." />') }
 };
 
 /**
@@ -89,8 +89,9 @@ export default defineConfig({
         short_name: 'BCS',
         // v0.5: description: 'Capture business cards, notes and voice leads fully offline.',
         description: 'Business Card Scanner (BCS): scan cards, QR codes, notes and voice leads, fully offline.',
-        theme_color: '#111827',
-        background_color: '#f7f8fa',
+        // v0.9: theme_color: '#111827', background_color: '#f7f8fa',
+        theme_color: '#05080a',
+        background_color: '#05080a',
         display: 'standalone',
         start_url: '.',
         // v0.6: icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]

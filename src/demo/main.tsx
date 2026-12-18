@@ -10,6 +10,8 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from '../App';
 import '../ui/styles.css';
+import '../ui/theme.css';
+import '../ui/look';
 import { ensureSetup } from '../services/settings';
 import { resumeQueue } from '../services/scanQueue';
 import { runTranscribe } from '../services/transcribeQueue';
@@ -17,7 +19,8 @@ import { runTranscribe } from '../services/transcribeQueue';
 catchStartErrors();
 installDemoUi();
 const root = document.getElementById('root')!;
-root.innerHTML = '<p style="padding:24px;font:15px system-ui,sans-serif;color:#6b7280">Loading sample data…</p>';
+// v0.9 fix: root.innerHTML = '<p style="padding:24px;font:15px system-ui,sans-serif;color:#6b7280">Loading sample data…</p>';
+root.innerHTML = '<p style="padding:24px;font:14px ui-monospace,monospace;color:#00ff9c">&gt; loading sample data_</p>';
 
 // v0.9: seedDemo().catch(toast).finally(() => { void import('../main'); });
 // v0.9 fix: no second file to load, and the app starts after 8 seconds even if the sample data is still being added

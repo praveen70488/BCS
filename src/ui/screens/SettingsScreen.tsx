@@ -9,11 +9,14 @@ import { formatLeadId, yymmdd, cardFileName } from '../../services/leadId';
 import { go } from '../router';
 import ModelsPanel from '../components/ModelsPanel';
 import { APP_VERSION } from '../../services/export';
+import { useLook, setLook, type ThemePref } from '../look';
 
 const REQ_OPTIONS = ['fullName', 'company', 'contact', 'title', 'emails', 'phones', 'websites', 'leadQuality', 'opportunityType', 'status', 'source', 'eventName', 'city', 'country'];
 const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'picklist', 'multiselect', 'checkbox', 'phone', 'email', 'url'];
 
 export default function SettingsScreen() {
+  // v0.10: look of the app (theme, buddy bot); read before any early return, as React needs
+  const look = useLook();
   const s = useLiveQuery(() => db.settings.get('settings'));
   const picklists = useLiveQuery(() => db.picklists.toArray(), [], []);
   const defs = useLiveQuery(() => db.fieldDefs.toArray(), [], []);
@@ -45,6 +48,15 @@ export default function SettingsScreen() {
     <div className="screen form">
       <button className="link" onClick={() => go('more')}>‹ More</button>
       <h1>Settings</h1>
+
+      {/* v0.10: look of the app, kept on this phone */}
+      <h2>Look</h2>
+      <div className="seg look-seg" role="group" aria-label="Theme">
+        {([['system', 'Phone setting'], ['dark', 'Dark'], ['light', 'Light']] as [ThemePref, string][]).map(([k, l]) => (
+          <button key={k} className={look.theme === k ? 'on' : ''} onClick={() => setLook({ theme: k })}>{l}</button>
+        ))}
+      </div>
+      <label className="check"><input type="checkbox" checked={look.buddy} onChange={(e) => setLook({ buddy: e.target.checked })} /> Show Bit, the buddy bot (greetings, scan updates, missing-detail nudges and tips)</label>
 
       <h2>Organisation &amp; device</h2>
       {txt('orgName', 'Organisation name', 'used in export file names')}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
+import Buddy from '../components/Buddy';
 import { db } from '../../db/schema';
 import { go } from '../router';
 import { enqueueScan, addCodeDraft } from '../../services/scanQueue';
@@ -204,7 +205,9 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
         <div className="seg">
           {MODES.map((m) => <button key={m.key} className={mode === m.key ? 'on' : ''} onClick={() => { setMode(m.key); setFront(null); }}>{m.label}</button>)}
         </div>
-        <p className="muted small center">{hint}</p>
+        {/* v0.9: <p className="muted small center">{hint}</p> */}
+        {/* v0.10: Bit gives the hint and cheers each shot */}
+        <Buddy id="camera" compact mood={waiting ? 'scan' : shots ? 'party' : 'happy'} msg={waiting ? `Reading ${waiting} card${waiting > 1 ? 's' : ''}… keep shooting, I will catch up.` : shots ? `Got ${shots}! ${hint}` : hint} />
         {mode === 'qr' && lastCode && (
           <p className="small center"><b>{lastCode.format ? lastCode.format + ': ' : ''}</b>{lastCode.text.length > 80 ? lastCode.text.slice(0, 80) + '…' : lastCode.text}{lastCode.format ? (lastCode.contact ? ' · contact found, waiting in Review' : ' · saved to Review as a note') : ''}</p>
         )}

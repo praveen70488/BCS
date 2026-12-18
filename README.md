@@ -1,4 +1,6 @@
-# Business Card Scanner (BCS) — v0.9
+# Business Card Scanner (BCS) — v0.10
+
+<!-- v0.9 title: # Business Card Scanner (BCS) — v0.9 -->
 
 <!-- v0.8 title: # Business Card Scanner (BCS) — v0.8 -->
 
@@ -74,6 +76,11 @@ npm run preview    # serve the build (service worker active)
 - Capacitor Android project in `android/` (app id `app.bcs.scanner`).
 - `npm run apk:sync`, `npm run apk:open`, `npm run apk:debug`.
 - GitHub Actions: "Build Android APK" (Run workflow, then download the APK from the run) and "Publish web app" (GitHub Pages; needs a public repo or a paid plan).
+
+## Look (v0.10)
+- A terminal-style theme in dark (neon green and cyan on near-black) and light (deep green on pale mint, black keys with green type), with glass panels and a faint grid. Settings > Look: follow the phone, dark or light. Kept on the phone (localStorage).
+- Bit, the buddy bot (an original SVG robot): greets you on Home, reports scans on the camera and in Review, points out missing details on a lead, and gives a tip when tapped. × hides it on one screen; Settings > Look hides it everywhere.
+- Styles live in src/ui/theme.css on top of src/ui/styles.css; no features or layouts changed.
 
 ## Preview build (v0.9)
 - `npm run build:demo` makes `dist-demo/`: the same app with sample data (9 leads, cards, notes, voice notes, custom fields, a duplicate pair, scans waiting in Review), nothing required, and no service worker.

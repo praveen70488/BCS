@@ -4,6 +4,7 @@ import { go } from '../router';
 import { ImgBlob } from '../components/MediaThumb';
 import { retryDraft, retryFailed } from '../../services/scanQueue';
 import { isPackReady } from '../../services/models';
+import Buddy from '../components/Buddy';
 
 /** Inbox of scanned cards waiting to be checked and saved as leads. */
 export default function Review() {
@@ -18,6 +19,10 @@ export default function Review() {
   return (
     <div className="screen">
       <h1>Scans to review</h1>
+      {/* v0.10 */}
+      <Buddy id="review" mood={drafts.some((d) => d.status === 'queued' || d.status === 'processing') ? 'scan' : drafts.length ? 'think' : 'party'} msg={
+        drafts.some((d) => d.status === 'queued' || d.status === 'processing') ? 'Still reading some cards. The rest are ready to check.'
+          : drafts.length ? 'Open each scan, fix anything I misread, then save it as a lead.' : 'Inbox zero! Every scan is saved as a lead.'} />
       {!ocrReady && (
         <div className="panel warn">
           The card reader is not downloaded yet, so photos are kept but not read.{' '}

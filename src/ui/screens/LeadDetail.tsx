@@ -11,6 +11,7 @@ import { ImgBlob, AudioBlob } from '../components/MediaThumb';
 import { QualityBadge, SourceBadge } from '../components/Badge';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { FIELD_LABELS } from '../../services/missing';
+import Buddy from '../components/Buddy';
 import CodeImage from '../components/CodeImage';
 import VoiceTranscript from '../components/VoiceTranscript';
 import { leadToVCard } from '../../parse/codeParser';
@@ -86,6 +87,18 @@ export default function LeadDetail({ leadId, tab = 'info' }: { leadId: string; t
       {lead.missingFields.length > 0 && (
         <div className="panel warn">Missing: {lead.missingFields.map((f) => FIELD_LABELS[f] ?? f).join(', ')} <button className="link" onClick={() => go('edit/' + encodeURIComponent(leadId))}>Fill now</button></div>
       )}
+
+      {/* v0.10: Bit points out the first gap worth filling, or cheers a complete lead */}
+      {(() => {
+        const first = (lead.fullName || '').split(' ')[0] || 'this lead';
+        const gap = lead.missingFields.length ? `${first} is missing ${lead.missingFields.map((f) => FIELD_LABELS[f] ?? f).join(', ')}. Tap Edit and I will suggest values from the card and notes.`
+          : !lead.phones.length ? `No phone number for ${first} yet. Add one so the team can call back.`
+          : !lead.emails.length ? `No email for ${first} yet. Add one before you export.`
+          : !lead.leadQuality ? `How hot is ${first}? Set the lead quality so exports sort the best leads first.`
+          : !notes.length ? `Add a quick note about what ${first} needs while it is fresh.`
+          : '';
+        return <Buddy id={'lead-' + leadId} mood={gap ? 'alert' : 'happy'} msg={gap || `${first} looks complete. Nice work.`} />;
+      })()}
 
       <div className="tabs">
         {/* v0.2: {['info', 'cards', 'notes', 'voice'].map((x) => ( */}

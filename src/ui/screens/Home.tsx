@@ -5,6 +5,7 @@ import { go } from '../router';
 import { pendingMedia } from '../pending';
 import VoiceRecorder from '../components/VoiceRecorder';
 import { enqueueScan } from '../../services/scanQueue';
+import Buddy, { hello } from '../components/Buddy';
 
 export default function Home() {
   const settings = useLiveQuery(() => db.settings.get('settings'));
@@ -39,6 +40,12 @@ export default function Home() {
           {total} leads{needsInfo ? <> · <a href="#/leads/needs-info">{needsInfo} need info</a></> : null}
         </p>
       </header>
+
+      {/* v0.10: Bit greets you and points at what needs you first */}
+      <Buddy id="home" mood={toReview || needsInfo ? 'happy' : 'party'} msg={
+        hello(settings?.userName) + '! ' + (toReview ? `${toReview} scan${toReview > 1 ? 's are' : ' is'} read and waiting in Review.`
+          : needsInfo ? `${needsInfo} lead${needsInfo > 1 ? 's need' : ' needs'} a detail or two.`
+          : total ? `All ${total} leads are in shape. Scan the next card when you are ready.` : 'Scan your first card and I will read it for you, no internet needed.')} />
 
       {toReview > 0 && (
         <button className="row" onClick={() => go('review')}><b>{toReview} scan{toReview > 1 ? 's' : ''} to review</b> <span className="muted">· open to check and save as leads</span></button>

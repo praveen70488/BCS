@@ -18,7 +18,8 @@ import { DEMO } from '../../demo/flag';
 // v0.6: export const APP_VERSION = '0.6';
 // v0.7: export const APP_VERSION = '0.7';
 // v0.8: export const APP_VERSION = '0.8';
-export const APP_VERSION = '0.9';
+// v0.9: export const APP_VERSION = '0.9';
+export const APP_VERSION = '0.10';
 
 export async function buildRows(leads: Lead[], d: LeadDB = db): Promise<Row[]> {
   const ids = leads.map((l) => l.leadId);
