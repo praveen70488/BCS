@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * Difference hash on a 9x8 grayscale grid -> 64-bit hex string.
  * Same card photographed twice gives a small Hamming distance (<= 6 of 64 bits).

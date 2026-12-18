@@ -1,8 +1,10 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * Background scan queue. Photos are saved as drafts first (so nothing is lost if the app closes),
  * then read one at a time: OCR -> split multi-card photos -> crop -> parse -> lead fields.
  * Drafts wait in the Review inbox until the user opens and saves them as leads.
  */
+import { applyFixes } from './learn';
 import { db } from '../db/schema';
 import type { Draft, DraftCard, Side } from '../db/types';
 import { uid } from '../utils/id';
@@ -208,7 +210,9 @@ async function finish(d: Draft, imgs: { blob: Blob; side: Side }[], lines: OcrLi
     // v0.2: fields: cardToLead(parsed, defaultCountry, 'ocr'),
     // v0.2: unused: parsed.unused,
     // v0.4: fields: mergeLeadFields(fromCodes, cardToLead(parsed, defaultCountry, 'ocr')),
-    fields: mergeLeadFields(fromCodes, cardToLead(parsed, defaultCountry, engine === OCR_ENGINE ? 'ocr' : 'vlm')),
+    // v0.13: fields: mergeLeadFields(fromCodes, cardToLead(parsed, defaultCountry, engine === OCR_ENGINE ? 'ocr' : 'vlm')),
+    // v0.14: the same reading is corrected the way you corrected it before
+    fields: (await applyFixes(mergeLeadFields(fromCodes, cardToLead(parsed, defaultCountry, engine === OCR_ENGINE ? 'ocr' : 'vlm')))).fields,
     unused: [...codeNotes, ...parsed.unused],
     // v0.4: engine: OCR_ENGINE,
     engine,

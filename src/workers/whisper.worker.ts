@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /// <reference lib="webworker" />
 /**
  * Speech-to-text worker (Whisper via Transformers.js). Runs fully on the device once the model is cached.

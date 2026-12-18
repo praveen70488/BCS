@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 export type Side = 'F' | 'B' | 'O';
 // v0.4: export type FieldSource = 'ocr' | 'vlm' | 'qr' | 'voice' | 'note' | 'manual' | 'suggestion';
 export type FieldSource = 'ocr' | 'vlm' | 'qr' | 'voice' | 'note' | 'manual' | 'suggestion' | 'ai';

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.9 preview: the page that hosts the preview blocks pop-up dialogs, downloads, the camera, the microphone and
  * phone-to-phone links. These helpers show a short notice instead, and show exported files inside the page.

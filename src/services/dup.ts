@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { Lead } from '../db/types';
 import { jaroWinkler } from '../utils/jaroWinkler';
 import { db, LeadDB } from '../db/schema';

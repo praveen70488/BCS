@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: what Bit, the buddy bot, wants to say on the screen you are on. Screens publish one message here
  * (through <Buddy>), and the floating Bit button shows it, so Bit no longer takes space inside each screen.

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: a bottom sheet that slides up over the screen, for quick edits and choices without leaving the page.
  * Tap the dimmed backdrop, the handle or × to close it.

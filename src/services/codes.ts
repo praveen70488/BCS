@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * QR code and barcode reading (offline) and generation.
  * Reading: the browser's own BarcodeDetector when it exists (fast, Android Chrome), otherwise ZXing compiled to

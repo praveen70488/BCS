@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import JSZip from 'jszip';
 import { db, LeadDB } from '../../db/schema';
 import type { Lead } from '../../db/types';
@@ -20,7 +21,7 @@ import { yymmdd } from '../leadId';
 // v0.8: export const APP_VERSION = '0.8';
 // v0.9: export const APP_VERSION = '0.9';
 // v0.10: export const APP_VERSION = '0.10';
-import { APP_VERSION } from '../../version';
+import { APP_VERSION, APP_COPYRIGHT } from '../../version';
 export { APP_VERSION };
 
 export async function buildRows(leads: Lead[], d: LeadDB = db): Promise<Row[]> {
@@ -78,7 +79,8 @@ export async function exportZip(leads: Lead[], opts: { includeVoice?: boolean } 
     'Voice files: <LeadID>_V<n>',
     'Phones are in international format; "Phones (E.164)" column, if exported, holds the raw dialable form.'
   ].join('\r\n'));
-  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  // v0.13: const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE' });
+  const blob = await zip.generateAsync({ type: 'blob', compression: 'DEFLATE', comment: `Business Card Scanner (BCS) v${APP_VERSION} · ${APP_COPYRIGHT}` }); // v0.14
   return { name: `${base}.zip`, blob };
 }
 

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.5: rule-based detection of lead details from free text (typed notes, voice transcripts, unused card text).
  * Pure and offline: no model, no network. Works on English and common Hinglish phrasing.

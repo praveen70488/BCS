@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /** v0.11: a round badge with a lead's initials, tinted from its Lead ID so each lead keeps the same colour. */
 export function hueOf(s: string) {
   let h = 0;

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.6: keeps every open link to other phones, tells them about local changes as they happen,
 // and passes on "who is looking at which lead" so people working together see each other.
 import { db, type LeadDB } from '../db/schema';

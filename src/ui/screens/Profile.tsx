@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11 Profile: who uses this phone. The name is written on every lead, note, voice note and card photo you add
  * or change (Created By / Updated By in exports and the lead's History tab), so a team can see who did what.

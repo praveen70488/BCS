@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.6: work together without internet. One phone hosts; others join by scanning QR codes on the same
 // Wi-Fi or phone hotspot (no internet needed on the hotspot). A sync file covers phones that cannot connect.
 import { useCallback, useEffect, useState } from 'react';

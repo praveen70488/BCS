@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.5: chips for details found in notes and voice transcripts. Tap one to use it, or use them all.
  * Facts that have no field of their own (budget, timeline, follow-up date) are shown as a line of text;

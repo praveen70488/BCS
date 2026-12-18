@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { db, LeadDB } from '../db/schema';
 import type { Settings, Picklist } from '../db/types';
 import { randomCode } from '../utils/id';

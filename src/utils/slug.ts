@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // File-name safe slug: ASCII-fold, spaces -> '-', strip reserved characters, cap length.
 export function slugify(input: string | undefined | null, max = 40): string {
   const s = (input ?? '')

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // Jaro-Winkler similarity (0..1). Used by the duplicate engine for names and companies.
 export function jaroWinkler(a: string, b: string): number {
   if (a === b) return a.length ? 1 : 0;

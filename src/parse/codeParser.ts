@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { Lead, PhoneVal } from '../db/types';
 import { normalizeEmail, normalizePhone, normalizeWebsite, splitName, normalizeCompany, smartCase } from '../services/normalize';
 

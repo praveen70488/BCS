@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.1: import { useState } from 'react';
 import { useEffect, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -12,6 +13,9 @@ import { APP_VERSION } from '../../services/export';
 // v0.10: import { useLook, setLook, type ThemePref } from '../look';
 import { useLook, setLook, THEMES, type ThemePref } from '../look';
 import { openThemePicker } from '../components/ThemePicker';
+// v0.14: notifications and what BCS has learned
+import { useNotifyPrefs, setNotifyPrefs, notifyPermission, askNotifyPermission, notify, type NotifyPrefs } from '../../services/notify';
+import { useLearned, learnStats, resetLearning } from '../../services/learn';
 
 const REQ_OPTIONS = ['fullName', 'company', 'contact', 'title', 'emails', 'phones', 'websites', 'leadQuality', 'opportunityType', 'status', 'source', 'eventName', 'city', 'country'];
 const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'picklist', 'multiselect', 'checkbox', 'phone', 'email', 'url'];
@@ -71,6 +75,12 @@ export default function SettingsScreen() {
       {/* v0.13 */}
       <h2>After each scan</h2>
       <label className="check"><input type="checkbox" checked={s?.askAfterScan !== false} onChange={(e) => void db.settings.update('settings', { askAfterScan: e.target.checked })} /> Ask for a note, voice note, lead quality and opportunity type right after each scan (saved as you go)</label>
+
+      {/* v0.14 */}
+      <NotifySettings />
+      <LearnSettings />
+      <h2>Backup</h2>
+      <button className="btn wide" onClick={() => go('backup')}>Backup and safety: back up, restore, reminders</button>
 
       <h2>Organisation &amp; device</h2>
       {txt('orgName', 'Organisation name', 'used in export file names')}
@@ -159,5 +169,45 @@ export default function SettingsScreen() {
       {/* v0.1: <p className="muted small">App version 0.1 · all data stays on this device.</p> */}
       <p className="muted small">App version {APP_VERSION} · all data stays on this device.</p>
     </div>
+  );
+}
+
+/** v0.14: which events notify, and the permission. */
+function NotifySettings() {
+  const p = useNotifyPrefs();
+  const [perm, setPerm] = useState(notifyPermission());
+  const row = (k: keyof NotifyPrefs, label: string) => <label className="check"><input type="checkbox" checked={p[k]} onChange={(e) => setNotifyPrefs({ [k]: e.target.checked })} /> {label}</label>;
+  return (
+    <>
+      <h2>Notifications</h2>
+      {perm === 'granted' ? <p className="small muted">Allowed. They show while BCS is open or running in the background; when they are off or blocked, a message shows inside the app instead.</p>
+        : perm === 'unsupported' ? <p className="small muted">This browser has no notifications{/iPhone|iPad/.test(navigator.userAgent) ? ' until BCS is added to the home screen' : ''}. Messages show inside the app instead.</p>
+        : perm === 'denied' ? <p className="small muted">Blocked in the browser. Allow them in the site settings; until then messages show inside the app.</p>
+        : <button className="btn wide" onClick={async () => setPerm(await askNotifyPermission())}>Allow notifications</button>}
+      {row('backup', 'Backup due, or storage nearly full')}
+      {row('scans', 'Scans finished reading in the background')}
+      {row('team', 'Changes arrived from a teammate')}
+      {row('followup', 'Follow-ups due today, found in your notes')}
+      <button className="link small" onClick={() => void notify('backup', 'Test notification', 'Notifications from BCS work on this device.', { tag: 'test', force: true })}>Send a test</button>
+    </>
+  );
+}
+
+/** v0.14: personalisation kept on this phone, with a reset. */
+function LearnSettings() {
+  const L = useLearned();
+  const st = learnStats(L);
+  return (
+    <>
+      <h2>What BCS has learned</h2>
+      <p className="small muted">BCS adapts to how you work, on this phone only. It is not sent anywhere or shared with teammates.</p>
+      <ul className="learn-stats">
+        <li><b>{st.fixes}</b> card readings you corrected, fixed for you next time{st.used.fixes ? ` (used ${st.used.fixes}×)` : ''}</li>
+        <li><b>{st.values}</b> companies, titles, events and choices, suggested as you type</li>
+        <li><b>{st.phrases}</b> phrases you write often, offered as one-tap chips under notes</li>
+        <li><b>{st.words}</b> words you corrected in transcripts{st.used.words ? ` (used ${st.used.words}×)` : ''}</li>
+      </ul>
+      <button className="btn wide" onClick={() => { if (confirm('Forget everything BCS has learned on this phone? Your leads are not touched.')) void resetLearning(); }}>Reset what BCS has learned</button>
+    </>
   );
 }

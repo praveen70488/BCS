@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /// <reference lib="webworker" />
 /**
  * v0.5: optional on-device AI (Transformers.js). Two jobs, each with its own model:

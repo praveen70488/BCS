@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useEffect, useState } from 'react';
 import { MODEL_PACKS, packSizeMB, isPackReady, downloadPack, deletePack, storageEstimate } from '../../services/models';
 import { retryFailed } from '../../services/scanQueue';

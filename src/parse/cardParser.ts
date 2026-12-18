@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { OcrLine, ParsedCard, ParsedPhone } from './types';
 import { TITLE_WORDS, COMPANY_WORDS, ADDRESS_WORDS, DEPARTMENT_WORDS, PHONE_LABELS } from './dictionaries';
 import { normalizeEmail, normalizeWebsite, fixDigitSlips, domainOf, PUBLIC_MAIL_DOMAINS } from '../services/normalize';

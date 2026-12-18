@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/schema';
@@ -8,6 +9,9 @@ import Avatar, { ago } from '../components/Avatar';
 import { useDupCount, startOfToday } from '../counts';
 import { useLook } from '../look';
 import { quoteOfDay } from '../../content/quotes';
+// v0.14: data safety and install
+import { BackupCard, InstallCard } from '../components/Safety';
+import { useOnline } from '../../services/online';
 
 /**
  * v0.11 Home: a dashboard. Four live stat tiles (today, the top quality, waiting in Review, duplicates),
@@ -22,6 +26,7 @@ export default function Home({ onScan }: { onScan: (mode?: 'voice') => void }) {
   const topQuality = useLiveQuery(async () => (await db.picklists.get('leadQuality'))?.values?.[0] ?? '', [], '');
   const dups = useDupCount();
   const look = useLook();
+  const online = useOnline();
   const thought = useMemo(() => quoteOfDay(), []);
   const notes = useLiveQuery(() => db.notes.orderBy('createdAt').reverse().limit(6).toArray(), [], []);
   const voice = useLiveQuery(() => db.voice.orderBy('createdAt').reverse().limit(4).toArray(), [], []);
@@ -63,7 +68,8 @@ export default function Home({ onScan }: { onScan: (mode?: 'voice') => void }) {
             {leads.length} lead{leads.length === 1 ? '' : 's'} on this phone{settings?.currentEvent ? <> · <span className="pill">{settings.currentEvent}</span></> : null}
           </p>
         </div>
-        <span className="pill ok" title="Everything works without internet">● offline</span>
+        {/* v0.13: <span className="pill ok" title="Everything works without internet">● offline</span> */}
+        <span className="pill ok" title="Everything works without internet">{online ? '● works offline' : '● offline ready'}</span>
       </header>
 
       {/* v0.10 Bit message, now shown by the floating Bit button */}
@@ -78,6 +84,10 @@ export default function Home({ onScan }: { onScan: (mode?: 'voice') => void }) {
         {tile('review', 'inbox', toReview, 'Waiting in Review', toReview ? 'cyan' : '')}
         {tile('duplicates', 'dup', dups, 'Possible duplicates', dups ? 'warn' : '')}
       </div>
+
+      {/* v0.14: is the data safe, and is the app installed */}
+      <BackupCard />
+      <InstallCard />
 
       {needsInfo > 0 && (
         <button className="alertbar" onClick={() => go('leads/needs-info')}>
@@ -102,6 +112,7 @@ export default function Home({ onScan }: { onScan: (mode?: 'voice') => void }) {
         {quick('mic', 'Voice', () => onScan('voice'))}
         {quick('keyboard', 'Type', () => go('new'))}
         {quick('export', 'Export', () => go('export'))}
+        {quick('history', 'Reports', () => go('reports'))}
       </div>
 
       <div className="sec-head"><h2>Recent activity</h2><button className="link small" onClick={() => go('leads')}>All leads ›</button></div>

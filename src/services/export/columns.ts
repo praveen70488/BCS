@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { Lead, Note, Card, CustomFieldDef } from '../../db/types';
 
 export interface Col { key: string; header: string; width?: number; kind?: 'text' | 'link' | 'mail' | 'date' | 'picklist'; get: (r: Row) => string }

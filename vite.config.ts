@@ -31,10 +31,13 @@ const demoEntry = {
   transformIndexHtml: { order: 'pre' as const, handler: (html: string) => html
     // v0.9: .replace('/src/main.tsx', '/src/demo/main.ts')
     .replace('/src/main.tsx', '/src/demo/main.tsx')
-    // v0.10: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.10</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. A dark or light neon terminal look with Bit, a friendly robot helper. Lead capture app, card scanner, mini CRM." />') }
-    // v0.11: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.11</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
-    // v0.12: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.12</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Light, Dark and Neon Grid) and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
-    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.13</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Neon Grid, Dark and Light) with a theme switch on every screen and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    // v0.10: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.10</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. A dark or light neon terminal look with Bit, a friendly robot helper. Lead capture app, card scanner, mini CRM." />') }
+    // v0.11: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.11</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    // v0.12: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.12</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Light, Dark and Neon Grid) and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    // v0.13: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.13</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Neon Grid, Dark and Light) with a theme switch on every screen and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    // v0.14 first draft: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.14</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Neon Grid, Dark and Light), an animated opening screen, reports with charts, backup and restore, install guidance and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+    // v0.14: plain description and author meta (no assistant-specific tags)
+    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.14</title>\n  <meta name="description" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide, three themes (Neon Grid, Dark and Light), an animated opening screen, reports with charts, backup and restore, install guidance and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM. By Praveen Sharma." />') }
 };
 
 /**
@@ -97,6 +100,19 @@ export default defineConfig({
         background_color: '#05080a',
         display: 'standalone',
         start_url: '.',
+        // v0.14: one app identity; links to BCS open the installed app (Android Chrome), reusing an open window
+        id: './',
+        scope: './',
+        display_override: ['standalone', 'minimal-ui'],
+        launch_handler: { client_mode: ['navigate-existing', 'auto'] },
+        handle_links: 'preferred',
+        orientation: 'portrait',
+        categories: ['business', 'productivity'],
+        shortcuts: [
+          { name: 'Scan a card', short_name: 'Scan', url: './#/camera/single', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Reports', short_name: 'Reports', url: './#/reports', icons: [{ src: 'icon-192.png', sizes: '192x192' }] },
+          { name: 'Back up', short_name: 'Backup', url: './#/backup', icons: [{ src: 'icon-192.png', sizes: '192x192' }] }
+        ],
         // v0.6: icons: [{ src: 'icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }]
         // v0.7: PNG icons as well, because Android needs them to offer "Install app"
         icons: [
@@ -116,6 +132,8 @@ export default defineConfig({
         // v0.3: globIgnores: ['**/worker-entry-*.js', '**/dist-*.js', '**/ort.bundle*.js', '**/ort-wasm*.wasm', 'ort/**', 'models/**'],
         globIgnores: ['**/worker-entry-*.js', '**/dist-*.js', '**/ort.bundle*.js', '**/ort-wasm*.wasm', 'ort/**', 'ort-tf/**', 'models/**'],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
+        // v0.14: opens the right screen when a notification is tapped
+        importScripts: ['sw-notify.js'],
         runtimeCaching: [
           // same cache name as src/services/models.ts, so files downloaded there are served offline here
           // v0.3: { urlPattern: ({ url }: { url: URL }) => /\/(ort|models)\//.test(url.pathname), handler: 'CacheFirst', options: { cacheName: 'lead-app-models-v1' } },

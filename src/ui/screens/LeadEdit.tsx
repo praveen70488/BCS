@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { ReactNode } from 'react';
 import { useEffect, useMemo, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -18,6 +19,7 @@ import { SourceBadge } from '../components/Badge';
 import PresenceBanner from '../components/PresenceBanner';
 // v0.13: answers from the quick step after the scan
 import { draftVoice } from '../../services/followUp';
+import { learnFromLead, useLearned, topValues, topPhrases } from '../../services/learn';
 
 type Texts = { emailsText: string; phonesText: string; webText: string };
 
@@ -31,6 +33,7 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
   const [phonesText, setPhonesText] = useState('');
   const [webText, setWebText] = useState('');
   const [note, setNote] = useState('');
+  const learnedData = useLearned(); // v0.14: suggestions from how you fill leads
   const [dups, setDups] = useState<DupMatch[] | null>(null);
   const [msg, setMsg] = useState('');
   const [busy, setBusy] = useState(false);
@@ -183,6 +186,7 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
     if (!force && missing.length && !askedMissing) { setAskMissing(true); setAskedMissing(true); return; }
     setAskMissing(false);
     setBusy(true); setMsg('');
+    const scanned = draft?.fields; // v0.14: what the scan read, to learn from your fixes
     try {
       // v0.5: const draft = collect(lead, settings);
       const draft = await changesOnLatest(settings);
@@ -195,6 +199,7 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
       if (!leadId) await attachPending(id);
       else await renameCards(id);
       if (note.trim()) await addNote(id, note);
+      void learnFromLead(res.lead, scanned, note).catch(() => undefined); // v0.14: personalisation on this phone
       for (const m of res.possible) await logDup(id, m.lead.leadId, 'weak', m.score, 'kept-both');
       await autoFill(id, 'note').catch(() => undefined); // v0.5: summary and any confident details from the notes
       go('lead/' + encodeURIComponent(id));
@@ -307,8 +312,8 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
       )}
 
       <Field label="Full name" src={lead.fieldSources.fullName?.from}><input value={lead.fullName ?? ''} onChange={(e) => set({ fullName: e.target.value })} autoComplete="off" /></Field>
-      <Field label="Title" src={lead.fieldSources.title?.from}><input value={lead.title ?? ''} onChange={(e) => set({ title: e.target.value })} /></Field>
-      <Field label="Company" src={lead.fieldSources.company?.from}><input value={lead.company ?? ''} onChange={(e) => set({ company: e.target.value })} /></Field>
+      <Field label="Title" src={lead.fieldSources.title?.from}><input list="learn-title" value={lead.title ?? ''} onChange={(e) => set({ title: e.target.value })} /></Field>
+      <Field label="Company" src={lead.fieldSources.company?.from}><input list="learn-company" value={lead.company ?? ''} onChange={(e) => set({ company: e.target.value })} /></Field>
       <Field label="Email(s)" src={lead.fieldSources.emails?.from} hint="Separate with commas"><input inputMode="email" value={emailsText} onChange={(e) => { setEmailsText(e.target.value); markManual('emails'); }} /></Field>
       <Preview items={live.emails.map((e) => e.value)} />
       <Field label="Phone(s)" src={lead.fieldSources.phones?.from} hint={`Separate with commas · default country ${settings?.defaultCountry || 'not set'}`}><input inputMode="tel" value={phonesText} onChange={(e) => { setPhonesText(e.target.value); markManual('phones'); }} /></Field>
@@ -328,13 +333,20 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
         <Pick label="Status" value={lead.status} options={pl('status')} onChange={(v) => set({ status: v })} />
         <Pick label="Source" value={lead.source} options={pl('source')} onChange={(v) => set({ source: v })} />
       </div>
-      <Field label="Event"><input value={lead.eventName ?? (leadId ? '' : settings?.currentEvent ?? '')} onChange={(e) => set({ eventName: e.target.value })} /></Field>
+      <Field label="Event"><input list="learn-event" value={lead.eventName ?? (leadId ? '' : settings?.currentEvent ?? '')} onChange={(e) => set({ eventName: e.target.value })} /></Field>
       <Field label="Tags" hint="Comma separated"><input value={lead.tags.join(', ')} onChange={(e) => set({ tags: e.target.value.split(',').map((t) => t.trim()).filter(Boolean) })} /></Field>
 
       {defs.map((d) => <CustomInput key={d.key} def={d} value={lead.customFields[d.key]} onChange={(v) => set({ customFields: { ...lead.customFields, [d.key]: v } })} />)}
 
       <Field label="Summary"><textarea rows={3} value={lead.summary ?? ''} onChange={(e) => set({ summary: e.target.value })} /></Field>
       <Field label={leadId ? 'Add a note' : 'Note'}><textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} /></Field>
+      {/* v0.14: your common phrases and values, learned on this phone */}
+      {topPhrases(learnedData, note).length > 0 && (
+        <div className="chips learn-chips">{topPhrases(learnedData, note).map((p) => <button key={p} type="button" className="chip sm" onClick={() => setNote((n) => (n.trim() ? n.trim() + (/[.!?]$/.test(n.trim()) ? ' ' : '. ') : '') + p)}>+ {p}</button>)}</div>
+      )}
+      <datalist id="learn-title">{topValues(learnedData, 'title', 12).map((v) => <option key={v} value={v} />)}</datalist>
+      <datalist id="learn-company">{topValues(learnedData, 'company', 12).map((v) => <option key={v} value={v} />)}</datalist>
+      <datalist id="learn-event">{topValues(learnedData, 'eventName', 8).map((v) => <option key={v} value={v} />)}</datalist>
       {msg && <p className="err">{msg}</p>}
       <button className="btn primary wide" disabled={busy} onClick={() => save(false)}>Save lead</button>
 

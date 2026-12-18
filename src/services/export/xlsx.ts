@@ -1,3 +1,5 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
+import { APP_VERSION, APP_COPYRIGHT } from '../../version';
 import type { Col, Row } from './columns';
 import type { DuplicateLog, Picklist } from '../../db/types';
 
@@ -12,6 +14,9 @@ export async function toXlsx(
   const wb = new ExcelJS.Workbook();
   // v0.5: wb.creator = opts.orgName || 'Offline Lead Capture';
   wb.creator = opts.orgName || 'Business Card Scanner (BCS)';
+  // v0.14: the app and its author in the file's properties
+  wb.company = opts.orgName || '';
+  wb.description = `Made with Business Card Scanner (BCS) v${APP_VERSION} · ${APP_COPYRIGHT}`;
   wb.created = new Date();
 
   const ws = wb.addWorksheet('Leads', { views: [{ state: 'frozen', ySplit: 1 }] });

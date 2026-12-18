@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: one lead as a rich card. Swipe it left to show Call, Email and Note; tap to open; press and hold
  * (or use Select) to pick leads for export. Works with touch, a mouse or a pen.

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { OcrLine } from './types';
 
 export interface Region { x: number; y: number; w: number; h: number; lines: OcrLine[] }

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: the guided demo tour. Each step opens a screen, points at one part of it and Bit explains it
  * (in a bubble, and out loud when his voice is on). Works on the sample data of the preview and of demo mode.

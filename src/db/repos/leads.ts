@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { db, LeadDB } from '../schema';
 import type { Lead, Note, Card, VoiceNote, Side, DuplicateLog, CustomFieldDef } from '../types';
 import { uid } from '../../utils/id';

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: short original lines for the "thought for today" card, Bit's chat and empty screens. Every line here
  * was written for BCS (no quotes taken from books, films or famous people). About 120 are hand-written; the rest

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.10: "Bit", the BCS buddy bot. A small terminal-screen robot (an original design for this app) that greets
  * you, reacts while you scan, points out missing details and shares tips. Tap Bit for another tip; × hides it on

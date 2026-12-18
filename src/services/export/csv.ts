@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import type { Col, Row } from './columns';
 
 export function csvEscape(v: string): string {

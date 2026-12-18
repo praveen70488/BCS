@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: demo mode inside the real app. Starting the demo switches the app to a separate sample database
  * ('bcs-demo'), so the user's own leads are never touched; exiting deletes the sample database and goes back

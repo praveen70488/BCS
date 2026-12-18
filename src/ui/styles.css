@@ -1,3 +1,4 @@
+/* Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved. */
 :root{--bg:#f7f8fa;--card:#fff;--text:#1d2430;--muted:#6b7280;--line:#e5e7eb;--accent:#2563eb;--accent-2:#1d4ed8;--warn:#b45309;--warn-bg:#fffbeb;--ok:#15803d;--danger:#dc2626;--nav:#111827;--radius:12px}
 @media (prefers-color-scheme:dark){:root{--bg:#0b1020;--card:#151b2e;--text:#e5e7eb;--muted:#9ca3af;--line:#273049;--warn-bg:#2a2210;--nav:#05070f}}
 *{box-sizing:border-box}

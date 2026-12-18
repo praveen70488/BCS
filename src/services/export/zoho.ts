@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.7: Zoho CRM Leads preset. Column headers match the standard field labels of the Zoho CRM Leads
 // module, so its import wizard maps them by itself. Fields Zoho does not have as standard (Lead ID,
 // Lead Quality, Opportunity Type and the app's custom fields) come after them, ready to map to custom

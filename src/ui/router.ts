@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useEffect, useState } from 'react';
 
 /** Tiny hash router: works on GitHub Pages and inside Capacitor without server rewrites. */

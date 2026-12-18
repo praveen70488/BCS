@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.13: the quick step right after a scan. Everything is written to the scan's draft the moment it is typed,
  * tapped or recorded, so nothing is lost if the sheet is closed, the app is switched away or the phone kills it.

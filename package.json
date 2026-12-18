@@ -1,7 +1,10 @@
 {
   "name": "bcs",
   "private": true,
-  "version": "0.13.0",
+  "version": "0.14.0",
+  "author": "Praveen Sharma",
+  "license": "UNLICENSED",
+  "copyright": "© 2026 Praveen Sharma. All rights reserved.",
   "type": "module",
   "scripts": {
     "dev": "vite",

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.5: offline extractive summary. Used on its own, and as the fallback when the optional local language model
  * is not downloaded or the device has no WebGPU. It never invents words: every sentence comes from the notes.

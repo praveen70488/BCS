@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.6: direct phone-to-phone link with WebRTC. No internet and no server: the two phones swap
 // their connection details by scanning each other's QR codes (or by pasting the text form).
 import type { Transport } from './engine';

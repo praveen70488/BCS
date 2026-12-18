@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * Offline speech-to-text (Whisper). The model is downloaded once from Hugging Face by Transformers.js and kept in
  * the browser cache ("transformers-cache"); after that, transcription needs no network.

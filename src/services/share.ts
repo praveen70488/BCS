@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /** v0.11: save or share one file (moved out of services/export so it loads without the export code). */
 import { DEMO } from '../demo/flag';
 

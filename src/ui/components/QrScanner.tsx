@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.6: small live camera view that reads one QR code (used to pair phones for teamwork).
 import { useEffect, useRef, useState } from 'react';
 // v0.7: the camera starts once per scanner; the callbacks are read from refs so a screen refresh does not restart it

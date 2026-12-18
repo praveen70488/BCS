@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // Time-ordered unique id (UUID v7 style) without external deps.
 export function uid(): string {
   const ts = Date.now().toString(16).padStart(12, '0');

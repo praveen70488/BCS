@@ -1,9 +1,11 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: the in-app help guide. Short sections you can search, open and close, plus the guided demo.
  * Everything is part of the app, so it works offline.
  */
 import { useEffect, useMemo, useState } from 'react';
 import { go } from '../router';
+import { APP_VERSION, APP_COPYRIGHT } from '../../version';
 import Icon from '../components/Icon';
 import { startTour } from '../tour';
 import { startDemo, inDemoMode, onSampleData, exitDemo } from '../../demo/mode';
@@ -52,7 +54,44 @@ const SECTIONS: Sec[] = [
     'Settings: themes, Bit and his voice, quotes and emoji, custom fields, dropdown values, lead ID format, required fields and AI models.'] },
   { id: 'bit', icon: 'bolt', title: 'Bit, the buddy bot', body: [
     'Bit floats above the tab bar. A dot means he has something to tell you about this screen. Tap him for tips, a quote or help.',
-    'Bit can speak with your phone\'s own voice. Tap the speaker in his panel, or use Settings > Look, to mute him or hide him.'] }
+    'Bit can speak with your phone\'s own voice. Tap the speaker in his panel, or use Settings > Look, to mute him or hide him.'] },
+  // v0.14: data, backups, install, reports, notifications, learning, online and offline
+  { id: 'data', icon: 'layers', title: 'Where your data and photos are stored', body: [
+    'Everything you capture is saved inside this browser on this phone, in its own app storage (IndexedDB): leads, card photos, notes, voice recordings, transcripts, scans waiting in Review, your profile and settings.',
+    'Card photos and voice notes are not in your phone\'s Gallery or Files. They are kept with their lead, named after its lead ID, and come out with Export (ZIP) or a backup file.',
+    'Nothing is uploaded. Data leaves the phone only when you export, back up, share, or link phones on the same Wi-Fi.',
+    'Installed BCS and the BCS page in the browser use the same storage, so it does not matter which one you open.',
+    'This storage is erased if you clear the browser\'s data or site data, uninstall the browser or the BCS app, or reset the phone. It can also be cleared by the browser when the phone is very low on space, unless "Keep my data" is on.',
+    'So keep backup files outside the browser. A backup file survives all of the above. When BCS later becomes an Android APK, it will also save copies into the phone\'s own storage.'] },
+  { id: 'backup', icon: 'check', title: 'Backups and restore', body: [
+    'Menu > Backup and safety. One tap makes a single file with every lead, card photo, note, voice note and pending scan. Save it to Files, Google Drive, WhatsApp to yourself, a computer or a pen drive.',
+    'Protect the file with a password if you like. BCS does not keep the password; without it the file cannot be opened.',
+    'Automatic: on a computer (Chrome or Edge) pick a backup folder and BCS writes a backup there by itself while it is open. Phone browsers do not let a web app write files by itself, so BCS reminds you when a backup is due, when many changes are not backed up and when storage is nearly full, and one tap saves it.',
+    'Restore: choose the file on any phone. It is merged in: newer edits win and nothing already there is deleted. A teammate\'s sync file restores the same way.',
+    'Home shows a warning card whenever your data is at risk. Tap it to back up.'] },
+  { id: 'install', icon: 'plus', title: 'Installing BCS', body: [
+    'Android (Chrome, Edge, Samsung Internet): tap Install BCS on Home or Menu > Install app, then Install. A message shows while it is added and when it is done. On a computer it works the same way.',
+    'iPhone and iPad: open BCS in Safari, tap Share, then Add to Home Screen, then Add. Other iPhone browsers cannot install apps.',
+    'Once installed, BCS opens full screen from its icon, works offline and gets notifications. On Android, links to BCS open the app; on iPhone, links open Safari, so use the home screen icon.',
+    'Installed or not, your data is the same, because both use this browser\'s storage.'] },
+  { id: 'reports', icon: 'history', title: 'Reports and dashboard', body: [
+    'Menu > Reports (or Reports on Home). Pick the last 7, 30 or 90 days or all time, and filter by event or teammate.',
+    'Key numbers: leads (and the change from the previous period), top quality leads, how many are complete, duplicates and scans waiting.',
+    'Charts: leads per day, and leads by quality, opportunity type, teammate, event, source, status and missing details. Hover or long-press a bar for its exact number, tap a quality bar to open those leads, or use Table view.',
+    'Follow-ups found in your notes are listed by date. Save the report as CSV, or the leads in the current view as Excel or CSV.'] },
+  { id: 'alerts', icon: 'bolt', title: 'Notifications', body: [
+    'BCS can tell you when a backup is due, when scans finished reading in the background, when a teammate\'s changes arrive and when a follow-up in your notes is due today.',
+    'Allow them once (first start, or Settings > Notifications) and turn each kind on or off. On iPhone they work after BCS is added to the home screen.',
+    'They are made on the phone, with no server, so they come while BCS is open or in the background. If notifications are off, the same message shows inside the app.'] },
+  { id: 'learn', icon: 'pen', title: 'How BCS learns your way of working', body: [
+    'When you correct a field that a scan read, BCS fixes the same reading on later cards.',
+    'Companies, titles and events you use are suggested as you type, and the opportunity types you pick most come first.',
+    'Phrases you write often in notes ("send brochure", "call next week") appear as one-tap chips under the note box.',
+    'Words you correct in voice transcripts are corrected in later transcripts.',
+    'This is personal tuning kept on this phone only. It is not shared, synced or uploaded. See or reset it in Settings > What BCS has learned.'] },
+  { id: 'online', icon: 'globe', title: 'Online and offline', body: [
+    'The pill at the top shows online or offline. BCS never waits for the internet: scanning, notes, voice, search, export and teamwork on the same Wi-Fi all work offline.',
+    'When the phone is online, BCS quietly updates itself and finishes downloading the AI model files you chose in Settings. Nothing stops when the connection drops.'] }
 ];
 
 export default function Help({ section }: { section?: string }) {
@@ -98,6 +137,8 @@ export default function Help({ section }: { section?: string }) {
         ))}
         {!shown.length && <p className="muted">Nothing matches "{q}". Try another word, or ask Bit.</p>}
       </div>
+      {/* v0.14 */}
+      <p className="muted small mono center">Business Card Scanner (BCS) v{APP_VERSION} · {APP_COPYRIGHT}. All rights reserved.</p>
     </div>
   );
 }

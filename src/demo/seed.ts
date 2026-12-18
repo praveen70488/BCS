@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.9 preview: fills the in-memory database with made-up leads, cards, notes, voice notes, custom fields and a
  * duplicate pair, then queues a few sample scans so the background reading can be watched in Review.

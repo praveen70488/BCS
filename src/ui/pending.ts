@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // In-memory hand-off of captured media from the Capture hub to the lead form.
 // (Phase 2 replaces this with the persistent job queue.)
 import type { Side } from '../db/types';

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.9 preview: sample business cards drawn on a canvas, with the text positions the card reader would return.
  * All people, companies, numbers and addresses here are made up.

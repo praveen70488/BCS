@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: Bit as a floating helper. The round button sits above the tab bar; a dot means Bit has something new to
  * say on this screen. Only important nudges (something missing, a scan, a celebration) peek out in a bubble, so

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.5: AI assist. Finds lead details in notes and voice transcripts, fills empty fields when it is confident,
  * offers the rest as suggestions, and writes the lead summary (local language model when downloaded, otherwise

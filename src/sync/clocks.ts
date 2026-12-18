@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.6: per-field edit clocks for leads, so two people can change different fields of the same lead while offline
  * and both changes survive when their phones sync. Stamped automatically by database hooks on every write.

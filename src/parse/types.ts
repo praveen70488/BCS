@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /** One recognised text line with its axis-aligned box (pixels in the source image). */
 export interface OcrLine { text: string; x: number; y: number; w: number; h: number; score: number }
 

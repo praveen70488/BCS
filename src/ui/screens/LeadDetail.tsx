@@ -1,6 +1,8 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useEffect, useRef, useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '../../db/schema';
+import { learnFromNote } from '../../services/learn';
 import { addCard, addNote, addVoice, softDelete } from '../../db/repos/leads';
 import { autoFill, applyDetection, newSuggestions, detectContext, leadNotesText, writeSummary } from '../../services/assist';
 import { saveLead, getLead, applyChanges } from '../../db/repos/leads';
@@ -298,7 +300,7 @@ export default function LeadDetail({ leadId, tab = 'info', action }: { leadId: s
       <Sheet open={sheet === 'note'} title={'Note for ' + first} onClose={close}>
         <textarea rows={5} autoFocus placeholder="What did they need? Budget, timeline, next step…" value={note} onChange={(e) => setNote(e.target.value)} />
         <p className="muted small">Details in the note, such as a budget or a follow-up date, are picked up and offered as field values.</p>
-        <button className="btn primary wide" disabled={!note.trim()} onClick={async () => { await addNote(leadId, note); setNote(''); void autoFill(leadId, 'note'); close(); if (tab !== 'notes') t('notes'); }}>Save note</button>
+        <button className="btn primary wide" disabled={!note.trim()} onClick={async () => { await addNote(leadId, note); void learnFromNote(note); setNote(''); void autoFill(leadId, 'note'); close(); if (tab !== 'notes') t('notes'); }}>Save note</button>
       </Sheet>
 
       <Sheet open={sheet === 'voice'} title={'Voice note for ' + first} onClose={close}>

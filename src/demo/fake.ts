@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.9 preview: stand-ins for the parts that need a device or a downloaded model. The card reader returns the text of
  * the sample card that was just "photographed"; everything after that (parsing, duplicates, saving) is the real code.

@@ -1,4 +1,8 @@
-# Business Card Scanner (BCS) — v0.10
+# Business Card Scanner (BCS) — v0.14
+
+**Author:** Praveen Sharma · © 2026 Praveen Sharma. All rights reserved. See `COPYRIGHT`.
+
+<!-- v0.10 title: # Business Card Scanner (BCS) — v0.10 -->
 
 <!-- v0.9 title: # Business Card Scanner (BCS) — v0.9 -->
 
@@ -8,6 +12,15 @@
 
 Mobile-first, installable web app (PWA) that captures leads fully offline: business card photos, voice notes, notes and manual entry, with duplicate blocking/merging and CSV / Excel / ZIP export.
 Later phases add on-device card reading, QR/barcode, voice transcription, AI summaries and offline team sync. See `docs/offline-lead-app-build-spec-v0.8.md` (spec for developers) and `docs/offline-lead-app-guide-v0.8.html` (guide).
+
+## What's new in v0.14
+- Animated opening screen (tap the card), online/offline indicator in the top bar.
+- Install: one-tap install with progress toasts on Android and desktop Chrome/Edge; step-by-step Share > Add to Home Screen guide on iPhone; links open the installed app where the browser supports it.
+- Data safety: asks the browser to keep data, backup reminders, one-tap backup (optional password) to a folder, Share or Downloads, restore, and a "what survives what" table.
+- Learns on the phone: your corrections, frequent companies, titles, events and note phrases are suggested back (nothing leaves the phone).
+- Notifications for backups due, scans finished, teammate changes and follow-ups due today.
+- Reports: period, event and teammate filters, KPIs, charts with a table view, CSV/Excel export.
+- Authorship and copyright rule: see section 25 of the build spec.
 
 ## Run locally
 ```bash

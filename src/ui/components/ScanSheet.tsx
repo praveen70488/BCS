@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: the big centre Scan button opens this sheet: every way to capture a lead in one place
  * (camera modes, gallery, voice, typing), plus how many scans wait in Review.

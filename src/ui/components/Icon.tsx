@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: line icons drawn in SVG (no icon font or download, so they work offline and follow the theme colour).
  * Each icon is a 24×24 path set, stroked with the current text colour.

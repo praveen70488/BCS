@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { cachedFileUrl, isPackReady } from './models';
 import { polyToLine, type OcrLine } from '../parse/types';
 import { DEMO } from '../demo/flag';

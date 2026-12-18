@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.6: tells this user when a teammate has the same lead open, and tells teammates about this user.
 import { useEffect, useState } from 'react';
 import { hub } from '../../sync/hub';

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // Keyword dictionaries for the rule-based card parser. Generic, not org-specific; extend freely.
 
 export const TITLE_WORDS = [

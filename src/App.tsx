@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 // v0.11 base: import { useState, type ReactElement } from 'react';
 import { useState, useEffect, lazy, Suspense, type ReactElement } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
@@ -21,12 +22,15 @@ const CodeMaker = lazy(() => import('./ui/screens/CodeMaker'));
 const Team = lazy(() => import('./ui/screens/Team'));
 const Profile = lazy(() => import('./ui/screens/Profile'));
 const Help = lazy(() => import('./ui/screens/Help'));
+// v0.14: reports and backup
+const Reports = lazy(() => import('./ui/screens/Reports'));
+const Backup = lazy(() => import('./ui/screens/Backup'));
 import Icon from './ui/components/Icon';
 import ScanSheet from './ui/components/ScanSheet';
 import BitFab from './ui/components/BitFab';
 import { db } from './db/schema';
 // v0.10: import { APP_VERSION } from './services/export';
-import { APP_VERSION } from './version';
+import { APP_VERSION, APP_COPYRIGHT } from './version';
 import { useDupCount } from './ui/counts';
 import Tour from './ui/components/Tour';
 import Avatar from './ui/components/Avatar';
@@ -35,6 +39,9 @@ import { takeTourRequest, inDemoMode, onSampleData, exitDemo } from './demo/mode
 // v0.13: theme switch in the top bar of every screen
 import { ThemeButton, ThemePickerHost, openThemePicker, Swatch } from './ui/components/ThemePicker';
 import { useLook, themeDef, shownTheme } from './ui/look';
+// v0.14: online state, toasts, install and the keep-your-data-safe sheet
+import Toasts from './ui/components/Toasts';
+import { OnlinePill, InstallCard, SafetySheetHost } from './ui/components/Safety';
 
 /**
  * v0.11 app structure: a bottom tab bar (Home, Leads, a big centre Scan button, Cards, Menu). Scan opens a sheet
@@ -71,6 +78,9 @@ export default function App() {
     // v0.11: profile and help guide
     case 'profile': view = <Profile />; break;
     case 'help': view = <Help section={a} />; break;
+    case 'reports': view = <Reports />; break;
+    case 'backup': view = <Backup />; break;
+    case 'install': view = <div className="screen"><p className="path">bcs://install</p><h1>Install BCS</h1><InstallCard full /></div>; break;
     default: view = <Home onScan={(m) => setScan(m ?? 'all')} />;
   }
   if (screen === 'camera') return <div className="app">{view}</div>;
@@ -82,7 +92,8 @@ function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a
   const touring = useTourStep() >= 0;
   useEffect(() => { if (takeTourRequest()) window.setTimeout(startTour, 700); }, []);
   // v0.11 base: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
-  const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team', 'profile', 'help'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+  // v0.13: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team', 'profile', 'help'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+  const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team', 'profile', 'help', 'reports', 'backup', 'install'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
   return (
     <div className="app shell">
       {/* v0.11: sample data is always marked, with the tour and (in demo mode) the way back to real data */}
@@ -104,6 +115,7 @@ function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a
           </span>
         )}
         <span className="grow" />
+        <OnlinePill />
         <ThemeButton />
       </header>
       {/* v0.11 base: <main className="content" key={screen + '/' + (a ?? '')}>{view}</main> */}
@@ -128,6 +140,9 @@ function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a
       {/* v0.11 base: <BitFab /> */}
       {touring ? <Tour /> : <BitFab />}
       <ThemePickerHost />
+      {/* v0.14 */}
+      <Toasts />
+      <SafetySheetHost />
     </div>
   );
 }
@@ -175,6 +190,13 @@ function More({ toReview }: { toReview: number }) {
         {item('review', 'inbox', 'Scans to review', 'Check scanned cards and save them as leads', toReview)}
         {item('duplicates', 'dup', 'Duplicates', 'Merge or keep leads that look the same', dups)}
         {item('team', 'team', 'Team and backup', 'Work together offline, back up and restore')}
+        {/* v0.14 */}
+        {item('reports', 'history', 'Reports', 'Dashboard, charts and stats, with export')}
+      </div>
+      <h2>Safety</h2>
+      <div className="mgroup">
+        {item('backup', 'check', 'Backup and safety', 'Back up, restore, storage and what survives what')}
+        {item('install', 'plus', 'Install app', 'Add BCS to your home screen')}
       </div>
       <h2>Tools</h2>
       <div className="mgroup">
@@ -191,7 +213,8 @@ function More({ toReview }: { toReview: number }) {
         {item('help', 'note', 'Help guide', 'How every part of the app works')}
         {item('help/demo', 'bolt', 'Guided demo', 'Try the whole app on sample data')}
       </div>
-      <p className="muted small mono center">BCS v{APP_VERSION} · everything stays on this phone</p>
+      {/* v0.13: <p className="muted small mono center">BCS v{APP_VERSION} · everything stays on this phone</p> */}
+      <p className="muted small mono center">BCS v{APP_VERSION} · everything stays on this phone<br />{APP_COPYRIGHT}</p>
     </div>
   );
 }

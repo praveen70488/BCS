@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.13: the theme switch. A button in the top bar of every screen shows the current look; tapping it opens a
  * picker with Neon Grid, Dark, Light and "Phone setting", each with a small preview. The first time the app

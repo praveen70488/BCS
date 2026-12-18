@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.6: offline sync between phones. Works over any two-way message pipe (a WebRTC data channel on the same Wi-Fi
  * or hotspot, or an in-memory pipe in tests). No server and no internet.
@@ -90,6 +91,9 @@ export async function resequence(d: LeadDB, leadId: string) {
 }
 
 /** Put a record that came from another phone into the local database. Returns true when anything changed. */
+/** v0.14: listeners told each time a teammate's change is saved on this phone. */
+export const remoteApplied = new Set<(table: SyncTable, rec: Rec, from?: string) => void>();
+
 export async function applyRemote(d: LeadDB, table: SyncTable, remote: Rec): Promise<boolean> {
   const id = pk(table, remote);
   if (table === 'leads') {
@@ -304,6 +308,7 @@ export class SyncPeer {
       this.stats.received++;
       this.stats.pending = Math.max(0, this.stats.pending - 1);
       if (changed) this.onApplied?.(table, rec);
+      if (changed) remoteApplied.forEach((f) => f(table, rec, this.remote?.name)); // v0.14: for the teammate notification
       // v0.7: when this phone's copy is newer than the one that came in, tell the sender so it catches up now
       else {
         const id = pk(table, rec);

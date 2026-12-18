@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import Dexie, { type Table } from 'dexie';
 import { installClockHooks } from '../sync/clocks';
 import type { Lead, Card, Note, VoiceNote, CustomFieldDef, Picklist, DuplicateLog, Settings, Draft } from './types';
@@ -13,6 +14,8 @@ export class LeadDB extends Dexie {
   dupLog!: Table<DuplicateLog, string>;
   settings!: Table<Settings, string>;
   drafts!: Table<Draft, string>;
+  /** v0.14: small values kept on this phone only: what BCS has learned, the backup folder, backup history */
+  kv!: Table<{ key: string; value: unknown }, string>;
 
   // the database keeps its first name so data saved by earlier versions stays readable after the rename to BCS
   constructor(name = 'offline-lead-app') {
@@ -29,6 +32,8 @@ export class LeadDB extends Dexie {
     });
     // v2 (build phase 2): scan drafts / background job queue
     this.version(2).stores({ drafts: 'id, status, createdAt, kind, parentId' });
+    // v0.14: phone-only values (learning, backup folder handle); not synced, not in sync files
+    this.version(3).stores({ kv: 'key' });
     // v0.6: per-field edit clocks for offline teamwork (stored on the lead itself, no index needed)
     installClockHooks(this);
   }

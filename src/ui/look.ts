@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.10: look preferences kept on this phone only: the theme (follow the phone, dark or light) and whether
  * the buddy bot shows. They are read before the first screen is drawn, so the app never flashes the wrong theme.

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * Model manager: downloads model files once and keeps them in Cache Storage for offline use.
  * Each file is looked up first at a self-hosted path inside the app (./models/..., filled by scripts/fetch-models.mjs),

@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.13: opens right after a card is scanned or captured. Asks for lead quality and opportunity type (one tap
  * each), a note and a voice note. Every answer is saved to the scan the moment it is given (typing is saved
@@ -10,12 +11,14 @@ import Sheet from './Sheet';
 import VoiceRecorder from './VoiceRecorder';
 import { db } from '../../db/schema';
 import type { FollowUp } from '../../db/types';
+import { useLearned, topPhrases, byUse } from '../../services/learn';
 import { saveFollowUp, savePartialVoice, addFollowVoice, draftVoice, skippedItems } from '../../services/followUp';
 
 export default function FollowUpSheet({ draftId, batch, onClose }: { draftId: string; batch?: boolean; onClose: () => void }) {
   const draft = useLiveQuery(async () => (await db.drafts.get(draftId)) ?? (await db.drafts.where('parentId').equals(draftId).first()), [draftId]);
   const quality = useLiveQuery(async () => (await db.picklists.get('leadQuality'))?.values ?? [], [], [] as string[]);
   const types = useLiveQuery(async () => (await db.picklists.get('opportunityType'))?.values ?? [], [], [] as string[]);
+  const learnedData = useLearned(); // v0.14: your common phrases and most used types
   const [f, setF] = useState<FollowUp>({});
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState<'idle' | 'saving' | 'saved'>('idle');
@@ -78,10 +81,17 @@ export default function FollowUpSheet({ draftId, batch, onClose }: { draftId: st
       <div className="chips fu-chips">{quality.map((v) => <button key={v} className={'chip q' + (f.quality === v ? ' on' : '')} aria-pressed={f.quality === v} onClick={() => pick('quality', v)}>{v}</button>)}</div>
 
       <p className="fu-label">Opportunity type</p>
-      <div className="chips fu-chips">{types.map((v) => <button key={v} className={'chip' + (f.type === v ? ' on' : '')} aria-pressed={f.type === v} onClick={() => pick('type', v)}>{v}</button>)}</div>
+      {/* v0.13: <div className="chips fu-chips">{types.map((v) => */}
+      <div className="chips fu-chips">{byUse(learnedData, 'opportunityType', types).map((v) => <button key={v} className={'chip' + (f.type === v ? ' on' : '')} aria-pressed={f.type === v} onClick={() => pick('type', v)}>{v}</button>)}</div>
 
       <p className="fu-label">Note</p>
       <textarea className="fu-note" rows={3} value={note} placeholder="What did you talk about? Budget, timing, next step…" onChange={(e) => typeNote(e.target.value)} onBlur={() => void flushNote()} />
+      {/* v0.14: phrases you often write, one tap to add */}
+      {topPhrases(learnedData, note).length > 0 && (
+        <div className="chips learn-chips" aria-label="Your common phrases">
+          {topPhrases(learnedData, note).map((p) => <button key={p} className="chip sm" onClick={() => typeNote((note.trim() ? note.trim() + (/[.!?]$/.test(note.trim()) ? ' ' : '. ') : '') + p)}>+ {p}</button>)}
+        </div>
+      )}
 
       <p className="fu-label">Voice note {voices > 0 && <span className="pill ok">{voices} saved</span>}</p>
       <VoiceRecorder

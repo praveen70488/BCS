@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: Bit's voice. Uses the phone's own text-to-speech (works offline on Android and iPhone with the
  * built-in voices), picks the most natural-sounding local voice it can find, and strips emoji so they are

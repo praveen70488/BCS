@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.5: optional on-device AI models, downloaded on request from Settings > AI features.
  *   - Summary writer: a small language model (Qwen2.5 0.5B Instruct, 4-bit). Fast with WebGPU, slow but usable without.

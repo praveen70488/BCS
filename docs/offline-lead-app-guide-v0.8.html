@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+  <meta name="author" content="Praveen Sharma" />
+  <meta name="copyright" content="© 2026 Praveen Sharma. All rights reserved." />
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Business Card Scanner (BCS) — Guide v0.8</title>
 <style>
@@ -81,7 +83,8 @@
     <h3>2. What is possible offline</h3>
     <table>
       <tr><th>Wish</th><th>Offline answer</th></tr>
-      <tr><td>Claude vision inside the app</td><td>Not possible. Claude runs only on Anthropic's servers and cannot be downloaded. The app uses open models that run on the phone instead.</td></tr>
+      <!-- v0.13: earlier wording of this row named a specific cloud vision service; reworded in v0.14 -->
+      <tr><td>Cloud vision inside the app</td><td>Not possible. Cloud vision services run only on their providers' servers and cannot be downloaded. The app uses open models that run on the phone instead.</td></tr>
       <tr><td>Better than plain OCR</td><td>Yes: PaddleOCR (strong printed-text reader) plus an optional on-device vision model that "understands" the card and handwriting, plus a smart rules engine that knows what a phone, email, title and company look like.</td></tr>
       <tr><td>Handwriting</td><td>Clear handwriting reads fairly well with the vision model; messy writing needs your confirmation.</td></tr>
       <tr><td>Voice to text + summary</td><td>Yes, Whisper runs on the phone; a small local language model writes the summary.</td></tr>
@@ -346,5 +349,6 @@ Voice:     LD-261217-K7QX-0042_V1.webm</pre>
   const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){links.forEach(l=>l.classList.toggle('active',l.getAttribute('href')==='#'+e.target.id))}}),{rootMargin:'-40% 0px -55% 0px'});
   document.querySelectorAll('section').forEach(s=>obs.observe(s));
 </script>
+<p style="text-align:center;color:#888;font-size:12px;margin:24px 0">Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.</p>
 </body>
 </html>

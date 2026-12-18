@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * Voice-note transcription queue. New voice notes are transcribed automatically when "Auto-transcribe" is on and the
  * speech model is downloaded; otherwise they wait (status 'saved') until the user taps Transcribe.
@@ -8,6 +9,7 @@ import { getSettings, actor } from './settings';
 import { speechModelFor, isSpeechReady, transcribe } from './speech';
 import { uid } from '../utils/id';
 import { autoFill } from './assist';
+import { applyTranscript } from './learn';
 
 let running = false;
 
@@ -32,7 +34,8 @@ export async function runTranscribe() {
       await db.voice.update(next.id, { status: 'transcribing', updatedAt: Date.now() });
       try {
         const r = await transcribe(next.blob, model.id, s.voiceLanguage ?? 'auto');
-        await saveTranscript(next.id, r.text, r.language);
+        // v0.13: await saveTranscript(next.id, r.text, r.language);
+        await saveTranscript(next.id, await applyTranscript(r.text), r.language); // v0.14: your word fixes
         await db.voice.update(next.id, { status: 'done', error: undefined });
       } catch (e) {
         await db.voice.update(next.id, { status: 'failed', error: String((e as Error)?.message ?? e), updatedAt: Date.now() });

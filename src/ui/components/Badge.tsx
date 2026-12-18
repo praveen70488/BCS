@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 export function QualityBadge({ v }: { v?: string }) {
   if (!v) return null;
   return <span className={'badge q-' + v.toLowerCase().replace(/\s+/g, '-')}>{v}</span>;

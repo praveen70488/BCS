@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /** v0.11: live counts shown on Home, the Menu and the tab bar. */
 import { useMemo } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';

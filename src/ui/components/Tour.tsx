@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 /**
  * v0.11: the guided demo tour panel. Opens each step's screen, outlines the part it talks about and lets Bit
  * explain it. Back, Next and Exit; the last step's button ends the tour.

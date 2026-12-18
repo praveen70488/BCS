@@ -1,3 +1,4 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useState } from 'react';
 import { GEN_TYPES, type GenType } from '../../services/codes';
 import CodeImage from '../components/CodeImage';

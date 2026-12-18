@@ -1,6 +1,8 @@
+// Business Card Scanner (BCS) · © 2026 Praveen Sharma. All rights reserved.
 import { useEffect, useState } from 'react';
 import type { VoiceNote } from '../../db/types';
 import { queueVoice, saveTranscript } from '../../services/transcribeQueue';
+import { learnTranscript } from '../../services/learn';
 import { go } from '../router';
 
 /** Transcript of one voice note: status, Transcribe button, and in-place editing. */
@@ -16,7 +18,7 @@ export default function VoiceTranscript({ v }: { v: VoiceNote }) {
       <div>
         <textarea rows={4} value={text} onChange={(e) => setText(e.target.value)} style={{ width: '100%' }} />
         <div style={{ display: 'flex', gap: 8 }}>
-          <button className="btn primary sm" onClick={async () => { await saveTranscript(v.id, text.trim()); setEdit(false); }}>Save</button>
+          <button className="btn primary sm" onClick={async () => { await learnTranscript(v.transcript ?? '', text.trim()); await saveTranscript(v.id, text.trim()); setEdit(false); }}>Save</button>
           <button className="btn sm" onClick={() => setEdit(false)}>Cancel</button>
         </div>
       </div>
