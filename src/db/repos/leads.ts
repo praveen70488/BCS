@@ -128,7 +128,8 @@ export async function addVoice(leadId: string, blob: Blob, durationSec?: number,
   const n = (await d.voice.where('leadId').equals(leadId).count()) + 1;
   const now = Date.now();
   const v: VoiceNote = {
-    id: uid(), leadId, seq: n, blob, durationSec, status: 'saved', fileName: voiceFileName(leadId, n, blob.type.includes('mp4') ? 'm4a' : 'webm'),
+    // v0.9: id: uid(), leadId, seq: n, blob, durationSec, status: 'saved', fileName: voiceFileName(leadId, n, blob.type.includes('mp4') ? 'm4a' : 'webm'),
+    id: uid(), leadId, seq: n, blob, durationSec, status: 'saved', fileName: voiceFileName(leadId, n, blob.type.includes('mp4') ? 'm4a' : blob.type.includes('wav') ? 'wav' : 'webm'),
     createdAt: now, updatedAt: now, createdBy: actor(s), updatedBy: actor(s)
   };
   await d.voice.put(v);

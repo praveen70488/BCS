@@ -2,6 +2,8 @@
  * Offline speech-to-text (Whisper). The model is downloaded once from Hugging Face by Transformers.js and kept in
  * the browser cache ("transformers-cache"); after that, transcription needs no network.
  */
+import { DEMO } from '../demo/flag';
+
 export interface SpeechModel { id: string; label: string; approxMB: number; profile: 'lite' | 'standard' | 'max' }
 
 /** Multilingual models, so English, Hindi and mixed Hinglish all work (default chosen in v0.2, decision 3). */
@@ -18,12 +20,14 @@ export function speechModelFor(profile: 'lite' | 'standard' | 'max'): SpeechMode
 }
 
 export async function isSpeechReady(modelId: string): Promise<boolean> {
+  if (DEMO) return true; // v0.9: preview build
   if (typeof localStorage === 'undefined' || typeof caches === 'undefined' || localStorage.getItem(READY_KEY + modelId) !== '1') return false;
   const keys = await (await caches.open(TF_CACHE)).keys();
   return keys.some((k) => k.url.includes('/' + modelId + '/') && /decoder/.test(k.url));
 }
 
 export async function removeSpeechModel(modelId: string) {
+  if (DEMO) return; // v0.9: preview build
   localStorage.removeItem(READY_KEY + modelId);
   const c = await caches.open(TF_CACHE);
   for (const k of await c.keys()) if (k.url.includes('/' + modelId + '/')) await c.delete(k);
@@ -65,6 +69,7 @@ function call(msg: Record<string, unknown>, transfer: Transferable[] = []): Prom
 
 /** Download (first time) and load a speech model. */
 export async function loadSpeech(modelId: string, progress?: (loadedMB: number, totalMB: number) => void) {
+  if (DEMO) return; // v0.9: preview build
   if (loaded === modelId) return;
   onProgress = progress; fileBytes.clear();
   await call({ type: 'load', model: modelId, ortBase: new URL('./ort-tf/', document.baseURI).href });
@@ -90,6 +95,7 @@ export async function decodeTo16kMono(blob: Blob): Promise<Float32Array> {
 
 /** Transcribe a voice note. language: 'auto' | 'en' | 'hi' | ... | 'translate' (any language to English). */
 export async function transcribe(blob: Blob, modelId: string, language = 'auto'): Promise<{ text: string; language?: string }> {
+  if (DEMO) return (await import('../demo/fake')).demoTranscribe(); // v0.9: preview build gives a sample transcript
   await loadSpeech(modelId);
   const audio = await decodeTo16kMono(blob);
   const task = language === 'translate' ? 'translate' : 'transcribe';

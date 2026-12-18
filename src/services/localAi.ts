@@ -6,6 +6,7 @@
  * summary and the normal card reader, so nothing depends on these.
  */
 import type { OcrLine } from '../parse/types';
+import { DEMO } from '../demo/flag';
 
 export type AiJob = 'summary' | 'vision';
 export interface AiModel { job: AiJob; id: string; label: string; approxMB: number; dtypeGpu: unknown; dtypeCpu: unknown; needsGpu: boolean }
@@ -31,6 +32,7 @@ export function hasWebGpu(): boolean {
 }
 
 export async function isAiReady(job: AiJob): Promise<boolean> {
+  if (DEMO) return false; // v0.9: the preview uses the rule-based summary and the normal card reader
   const m = aiModel(job);
   if (typeof localStorage === 'undefined' || typeof caches === 'undefined' || localStorage.getItem(READY_KEY + m.id) !== '1') return false;
   const keys = await (await caches.open(TF_CACHE)).keys();
@@ -82,6 +84,7 @@ function call(msg: Record<string, unknown>): Promise<Res> {
 
 /** Download (first time) and load a model. */
 export async function loadAi(job: AiJob, progress?: (loadedMB: number, totalMB: number) => void) {
+  if (DEMO) throw new Error('The preview cannot download AI models. They work in the installed app.'); // v0.9
   const m = aiModel(job);
   if (loaded[job] === m.id) return;
   const gpu = hasWebGpu();

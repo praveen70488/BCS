@@ -1,4 +1,6 @@
-# Business Card Scanner (BCS) — v0.8
+# Business Card Scanner (BCS) — v0.9
+
+<!-- v0.8 title: # Business Card Scanner (BCS) — v0.8 -->
 
 <!-- v0.1 title: # Offline Lead Capture (web app v0.1) -->
 
@@ -73,8 +75,13 @@ npm run preview    # serve the build (service worker active)
 - `npm run apk:sync`, `npm run apk:open`, `npm run apk:debug`.
 - GitHub Actions: "Build Android APK" (Run workflow, then download the APK from the run) and "Publish web app" (GitHub Pages; needs a public repo or a paid plan).
 
+## Preview build (v0.9)
+- `npm run build:demo` makes `dist-demo/`: the same app with sample data (9 leads, cards, notes, voice notes, custom fields, a duplicate pair, scans waiting in Review), nothing required, and no service worker.
+- Camera, microphone and model downloads are stood in for: "Shoot a sample card" and "Add a sample voice note" buttons; the card reader returns the sample card's text, and everything after it (parsing, duplicates, saving, summaries, exports) is the real code. Exported files are shown inside the page. Data lives in memory and resets on reload.
+- The normal `npm run build` is unchanged; every preview branch is behind `DEMO` (src/demo/flag.ts) and is removed from it.
+
 ## Tests
-`npm test` runs 52 tests. Not yet checked on a real phone: camera, model downloads, voice, pairing over a hotspot, APK install.
+`npm test` runs 53 tests. Not yet checked on a real phone: camera, model downloads, voice, pairing over a hotspot, APK install.
 
 ## Known limits
 - Removing a custom field or a dropdown value on one phone does not remove it on linked phones.

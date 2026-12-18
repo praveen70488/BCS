@@ -5,6 +5,10 @@ import { go } from '../router';
 import { enqueueScan, addCodeDraft } from '../../services/scanQueue';
 import { readCodes } from '../../services/codes';
 import { grayFrame, meanAbsDiff, sharpness } from '../../utils/image';
+import { DEMO } from '../../demo/flag';
+
+// v0.9: preview build only; which sample card or code the next sample shot uses
+let demoN = 0;
 
 // v0.2: type Mode = 'single' | 'front-back' | 'batch';
 type Mode = 'single' | 'front-back' | 'batch' | 'qr';
@@ -74,6 +78,40 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
   }
 
   async function shoot() { const b = await grab(); if (b) await handle(b); }
+
+  /** v0.9 preview: the page cannot open the camera, so a sample card or code stands in for the photo. */
+  async function demoShot() {
+    const s = await import('../../demo/samples');
+    const f = await import('../../demo/fake');
+    if (mode === 'qr') {
+      const { generateCode } = await import('../../services/codes');
+      const code = demoN++ % 2 === 0 ? { type: 'qrcode' as const, text: s.SAMPLE_VCARD.replace('Neha', 'Kavya').replace('Gupta', 'Rao').replace(/neha\.gupta/, 'kavya.rao') } : { type: 'code128' as const, text: 'SKU-48213' };
+      const img = await generateCode(code.type, code.text, 6);
+      const found = await readCodes(img).catch(() => []);
+      for (const c of found) {
+        const r = await addCodeDraft(c);
+        setLastCode({ text: c.text, format: c.format, contact: r.isContact });
+      }
+      if (!found.length) setLastCode({ text: 'No QR code or barcode found in that photo.', format: '', contact: false });
+      return;
+    }
+    if (mode === 'batch') {
+      const p = await s.batchPhoto(['james', 'lisa', 'arjun']);
+      f.expectLines(p.lines);
+      await handle(p.blob);
+      return;
+    }
+    if (mode === 'front-back') {
+      const p = await s.cardPhoto('karan', front ? 'B' : 'F');
+      f.expectLines(p.lines);
+      await handle(p.blob);
+      return;
+    }
+    const keys = ['sneha', 'james', 'rohit', 'lisa', 'arjun'];
+    const p = await s.cardPhoto(keys[demoN++ % keys.length]);
+    f.expectLines(p.lines);
+    await handle(p.blob);
+  }
 
   // auto-capture: shoot when the picture has been still and sharp for a moment, then wait for movement
   useEffect(() => {
@@ -175,6 +213,7 @@ export default function Camera({ initialMode }: { initialMode?: string }) {
           <button className="btn" onClick={() => go('review')}>Review{ready ? ` (${ready})` : ''}</button>
         </div>
         {/* v0.2: the auto-capture checkbox was always shown; v0.3 hides it in QR mode */}
+        {DEMO && <button className="btn primary" onClick={() => void demoShot()}>{mode === 'qr' ? 'Scan a sample code' : mode === 'front-back' ? (front ? 'Shoot sample back' : 'Shoot sample front') : mode === 'batch' ? 'Shoot sample photo of 3 cards' : 'Shoot a sample card'}</button>}
         {mode !== 'qr' && <label className="small center"><input type="checkbox" checked={auto} onChange={(e) => setAuto(e.target.checked)} /> Auto-capture when the card is steady</label>}
         <p className="muted small center">{shots ? `${shots} taken this session · ` : ''}{waiting ? `${waiting} being read…` : 'Queue is clear'}</p>
       </div>

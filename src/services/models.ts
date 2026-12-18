@@ -3,6 +3,8 @@
  * Each file is looked up first at a self-hosted path inside the app (./models/..., filled by scripts/fetch-models.mjs),
  * then at the publisher's official URL. Nothing here is org-specific.
  */
+import { DEMO } from '../demo/flag';
+
 export const MODEL_CACHE = 'lead-app-models-v1';
 
 export interface ModelFile { key: string; local: string; remote?: string; approxMB: number }
@@ -34,6 +36,7 @@ export function packSizeMB(p: ModelPack) {
 }
 
 export async function isPackReady(id: string): Promise<boolean> {
+  if (DEMO) return true; // v0.9: the preview acts as if the card reader is downloaded
   const p = MODEL_PACKS.find((m) => m.id === id);
   if (!p || !('caches' in self)) return false;
   const c = await caches.open(MODEL_CACHE);
@@ -63,6 +66,7 @@ async function fetchWithProgress(url: string, onBytes: (n: number) => void): Pro
 
 /** Download a pack into Cache Storage. Resumes per file (files already cached are skipped). */
 export async function downloadPack(id: string, onProgress?: (doneMB: number, totalMB: number, file: string) => void): Promise<void> {
+  if (DEMO) return; // v0.9: preview build, nothing to download
   const p = MODEL_PACKS.find((m) => m.id === id);
   if (!p) throw new Error('Unknown model ' + id);
   const c = await caches.open(MODEL_CACHE);
@@ -81,6 +85,7 @@ export async function downloadPack(id: string, onProgress?: (doneMB: number, tot
 }
 
 export async function deletePack(id: string) {
+  if (DEMO) return; // v0.9: preview build
   const p = MODEL_PACKS.find((m) => m.id === id);
   if (!p) return;
   const c = await caches.open(MODEL_CACHE);

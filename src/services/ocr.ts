@@ -1,5 +1,6 @@
 import { cachedFileUrl, isPackReady } from './models';
 import { polyToLine, type OcrLine } from '../parse/types';
+import { DEMO } from '../demo/flag';
 
 type Ocr = { predict: (img: Blob | ImageBitmap, params?: Record<string, unknown>) => Promise<{ image: { width: number; height: number }; items: { poly: [number, number][]; text: string; score: number }[]; metrics: { totalMs: number } }[]> };
 let instance: Promise<Ocr> | null = null;
@@ -30,6 +31,8 @@ export function getOcr(): Promise<Ocr> {
 }
 
 export async function ocrImage(blob: Blob): Promise<{ lines: OcrLine[]; width: number; height: number; ms: number }> {
+  // v0.9: the preview build has no card reader; it returns the text of the sample card instead
+  if (DEMO) return (await import('../demo/fake')).demoOcr(blob);
   const ocr = await getOcr();
   const [r] = await ocr.predict(blob, { textDetLimitSideLen: 1280, textRecScoreThresh: 0.5 });
   return { lines: r.items.map((i) => polyToLine(i.text, i.poly, i.score)), width: r.image.width, height: r.image.height, ms: r.metrics.totalMs };

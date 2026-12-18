@@ -9,6 +9,7 @@ import { shareOrDownload } from '../../services/export';
 import { ImgBlob } from '../components/MediaThumb';
 import QrScanner from '../components/QrScanner';
 import type { Settings } from '../../db/types';
+import { DEMO } from '../../demo/flag';
 
 type Step =
   | { k: 'idle' }
@@ -122,6 +123,8 @@ export default function Team() {
   return (
     <div className="screen">
       <h1>Team and backup</h1>
+      {/* v0.9: preview build only */}
+      {DEMO && <p className="note">In this preview, phones cannot link: the page that hosts it blocks direct phone-to-phone connections. The banner "Ravi (sample teammate)" on the first lead shows what teamwork looks like. In the installed app, Host and Join work on the same Wi-Fi or hotspot.</p>}
       <p className="muted small">Work on the same leads with people near you, with no internet. Turn on a phone hotspot (mobile data can stay off) or use the same Wi-Fi, then pair each phone once.</p>
 
       <div className="panel">

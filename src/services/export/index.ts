@@ -8,6 +8,7 @@ import { toXlsx } from './xlsx';
 import { zohoColumns } from './zoho';
 import { slugify } from '../../utils/slug';
 import { yymmdd } from '../leadId';
+import { DEMO } from '../../demo/flag';
 
 // v0.1: export const APP_VERSION = '0.1';
 // v0.2: export const APP_VERSION = '0.2';
@@ -16,7 +17,8 @@ import { yymmdd } from '../leadId';
 // v0.5: export const APP_VERSION = '0.5';
 // v0.6: export const APP_VERSION = '0.6';
 // v0.7: export const APP_VERSION = '0.7';
-export const APP_VERSION = '0.8';
+// v0.8: export const APP_VERSION = '0.8';
+export const APP_VERSION = '0.9';
 
 export async function buildRows(leads: Lead[], d: LeadDB = db): Promise<Row[]> {
   const ids = leads.map((l) => l.leadId);
@@ -78,6 +80,8 @@ export async function exportZip(leads: Lead[], opts: { includeVoice?: boolean } 
 }
 
 export function downloadBlob(name: string, blob: Blob) {
+  // v0.9: the preview page cannot download files, so it shows what the file holds
+  if (DEMO) { void import('../../demo/ui').then((u) => u.showFile(name, blob)); return; }
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
@@ -86,6 +90,7 @@ export function downloadBlob(name: string, blob: Blob) {
 
 /** Use the phone's share sheet when available (good for WhatsApp/email from mobile). */
 export async function shareOrDownload(name: string, blob: Blob) {
+  if (DEMO) return downloadBlob(name, blob); // v0.9: preview build
   const file = new File([blob], name, { type: blob.type });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.canShare?.({ files: [file] })) {

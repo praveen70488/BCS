@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { DEMO } from '../../demo/flag';
 
 /** Records a voice note with MediaRecorder (opus/webm, or mp4 on iOS Safari). */
 export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, durationSec: number) => void }) {
@@ -49,7 +50,9 @@ export default function VoiceRecorder({ onDone }: { onDone: (blob: Blob, duratio
           <button className="btn primary" onClick={stop}>Stop &amp; save</button>
         </div>
       )}
-      {err && <p className="err">{err}</p>}
+      {/* v0.9: the preview page cannot use the microphone, so a short sample recording stands in */}
+      {DEMO && state === 'idle' && <button className="btn" onClick={async () => onDone((await import('../../demo/samples')).sampleWav(3), 3)}>Add a sample voice note</button>}
+      {err && <p className="err">{err}{DEMO ? ' In this preview, use "Add a sample voice note".' : ''}</p>}
     </div>
   );
 }

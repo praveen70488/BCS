@@ -3,25 +3,47 @@ import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
 import { readdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 // v0.7: the ONNX Runtime files are served from public/ort and public/ort-tf at run time, so the copies that
 // the bundler emits next to the scripts are never loaded. Removing them saves about 50 MB in every build and APK.
+// v0.9: `npm run build:demo` (vite build --mode demo) makes the preview: sample data, no service worker, no model files
+const DEMO_BUILD = process.argv.join(' ').includes('--mode demo');
+const OUT_DIR = DEMO_BUILD ? 'dist-demo' : 'dist';
+
 const dropUnusedOrtWasm = {
   name: 'bcs-drop-unused-ort-wasm',
   apply: 'build' as const,
   closeBundle() {
-    const dir = join(process.cwd(), 'dist', 'assets');
+    // v0.8: const dir = join(process.cwd(), 'dist', 'assets');
+    const dir = join(process.cwd(), OUT_DIR, 'assets');
     try { for (const f of readdirSync(dir)) if (/^ort-wasm.*\.wasm$/.test(f)) rmSync(join(dir, f)); } catch { /* no build folder */ }
   }
 };
 
 // base: './' keeps paths relative so the build works on GitHub Pages sub-paths and inside Capacitor.
+/** v0.9: the preview starts from src/demo/main.ts, which loads sample data before the app. */
+const demoEntry = {
+  name: 'bcs-demo-entry',
+  // 'pre' so the swap happens before Vite reads the entry script
+  transformIndexHtml: { order: 'pre' as const, handler: (html: string) => html
+    .replace('/src/main.tsx', '/src/demo/main.ts')
+    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.9</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
+};
+
 export default defineConfig({
   base: './',
+  // v0.9: preview build settings
+  ...(DEMO_BUILD ? {
+    publicDir: false,
+    resolve: { alias: { 'virtual:pwa-register': fileURLToPath(new URL('./src/demo/pwa-stub.ts', import.meta.url)) } }
+  } : {}),
   plugins: [
     react(),
     dropUnusedOrtWasm,
-    VitePWA({
+    ...(DEMO_BUILD ? [demoEntry] : []),
+    // v0.8: VitePWA({ ... }) was always on; v0.9 leaves it out of the preview build
+    !DEMO_BUILD && VitePWA({
       registerType: 'autoUpdate',
       // v0.6: includeAssets: ['icon.svg'],
       includeAssets: ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'],
@@ -64,6 +86,7 @@ export default defineConfig({
       }
     })
   ],
-  build: { chunkSizeWarningLimit: 1200 },
+  // v0.8: build: { chunkSizeWarningLimit: 1200 },
+  build: { chunkSizeWarningLimit: 1200, outDir: OUT_DIR },
   test: { environment: 'node' }
 } as any);
