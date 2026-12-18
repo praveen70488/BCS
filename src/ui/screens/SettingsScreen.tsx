@@ -9,7 +9,8 @@ import { formatLeadId, yymmdd, cardFileName } from '../../services/leadId';
 import { go } from '../router';
 import ModelsPanel from '../components/ModelsPanel';
 import { APP_VERSION } from '../../services/export';
-import { useLook, setLook, type ThemePref } from '../look';
+// v0.10: import { useLook, setLook, type ThemePref } from '../look';
+import { useLook, setLook, THEMES, type ThemePref } from '../look';
 
 const REQ_OPTIONS = ['fullName', 'company', 'contact', 'title', 'emails', 'phones', 'websites', 'leadQuality', 'opportunityType', 'status', 'source', 'eventName', 'city', 'country'];
 const TYPES: CustomFieldType[] = ['text', 'number', 'date', 'picklist', 'multiselect', 'checkbox', 'phone', 'email', 'url'];
@@ -46,17 +47,23 @@ export default function SettingsScreen() {
 
   return (
     <div className="screen form">
-      <button className="link" onClick={() => go('more')}>‹ More</button>
+      {/* v0.10: <button className="link" onClick={() => go('more')}>‹ More</button> */}
+      <button className="link back" onClick={() => go('more')}>‹ Menu</button>
       <h1>Settings</h1>
 
       {/* v0.10: look of the app, kept on this phone */}
       <h2>Look</h2>
       <div className="seg look-seg" role="group" aria-label="Theme">
-        {([['system', 'Phone setting'], ['dark', 'Dark'], ['light', 'Light']] as [ThemePref, string][]).map(([k, l]) => (
+        {/* v0.10: {([['system', 'Phone setting'], ['dark', 'Dark'], ['light', 'Light']] as [ThemePref, string][]).map(([k, l]) => ( */}
+        {/* v0.11: the theme list comes from THEMES, so new themes show here by themselves */}
+        {([['system', 'Phone setting'], ...THEMES.map((t) => [t.id, t.label])] as [ThemePref, string][]).map(([k, l]) => (
           <button key={k} className={look.theme === k ? 'on' : ''} onClick={() => setLook({ theme: k })}>{l}</button>
         ))}
       </div>
       <label className="check"><input type="checkbox" checked={look.buddy} onChange={(e) => setLook({ buddy: e.target.checked })} /> Show Bit, the buddy bot (greetings, scan updates, missing-detail nudges and tips)</label>
+      {/* v0.11: Bit's voice and the fun touches */}
+      <label className="check"><input type="checkbox" checked={look.voice} disabled={!look.buddy} onChange={(e) => setLook({ voice: e.target.checked })} /> Let Bit speak out loud (uses the phone's own offline voice)</label>
+      <label className="check"><input type="checkbox" checked={look.fun} onChange={(e) => setLook({ fun: e.target.checked })} /> Quotes, emoji and flower touches (thought for the day, Bit's moods)</label>
 
       <h2>Organisation &amp; device</h2>
       {txt('orgName', 'Organisation name', 'used in export file names')}

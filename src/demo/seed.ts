@@ -51,7 +51,9 @@ const SEEDS: Seed[] = [
     handwritten: 'Suresh Patel, Patel Traders. 94260 33221. Wholesale, wants a price list. Call after Diwali.' }
 ];
 
-export async function seedDemo() {
+// v0.10: export async function seedDemo() {
+/** v0.11: `scans: false` (demo mode in the real app) leaves out the waiting scans, which need the card reader. */
+export async function seedDemo(opts: { scans?: boolean } = {}) {
   await ensureSetup();
   await saveSettings({
     orgName: 'Sample Org', leadIdPrefix: 'BCS', deviceCode: 'DEMO', deviceName: 'Preview phone', userName: 'You',
@@ -101,6 +103,7 @@ export async function seedDemo() {
     await db.voice.put({ id: uid(), leadId: ana.leadId, seq: 1, blob, durationSec: 3, status: 'saved', fileName: voiceFileName(ana.leadId, 1, 'wav'), createdAt: now, updatedAt: now, createdBy: actor(s), updatedBy: actor(s) });
   }
 
+  if (opts.scans === false) return;
   // scans waiting to be read: one card, a photo with three cards (one is already a lead), and a contact QR code
   const one = await cardPhoto('james');
   expectLines(one.lines);

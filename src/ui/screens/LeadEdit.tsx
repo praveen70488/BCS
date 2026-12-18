@@ -227,7 +227,8 @@ export default function LeadEdit({ leadId, draftId }: { leadId?: string; draftId
   return (
     <div className="screen form">
       <div className="topbar">
-        <button className="link" onClick={() => history.back()}>‹ Back</button>
+        {/* v0.10: <button className="link" onClick={() => history.back()}>‹ Back</button> */}
+        <button className="link back" onClick={() => history.back()}>‹ Back</button>
         <h1>{leadId ? 'Edit lead' : 'New lead'}</h1>
         <button className="btn primary" disabled={busy} onClick={() => save(false)}>Save</button>
       </div>

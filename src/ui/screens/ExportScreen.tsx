@@ -46,7 +46,8 @@ export default function ExportScreen() {
 
   return (
     <div className="screen">
-      <button className="link" onClick={() => go('more')}>‹ More</button>
+      {/* v0.10: <button className="link" onClick={() => go('more')}>‹ More</button> */}
+      <button className="link back" onClick={() => go('more')}>‹ Menu</button>
       <h1>Export</h1>
       <div className="grid2">
         <label className="field"><span>Event</span><select value={event} onChange={(e) => setEvent(e.target.value)}><option value="">All events</option>{events.map((e) => <option key={e}>{e}</option>)}</select></label>

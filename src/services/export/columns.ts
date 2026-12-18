@@ -41,6 +41,8 @@ export const BUILTIN_COLS: Record<string, Omit<Col, 'key'>> = {
   createdAt: { header: 'Created At', width: 20, kind: 'date', get: (r) => iso(r.lead.createdAt) },
   createdBy: { header: 'Created By', get: (r) => r.lead.createdBy },
   updatedAt: { header: 'Updated At', width: 20, kind: 'date', get: (r) => iso(r.lead.updatedAt) },
+  // v0.11: who changed the lead last (from the Profile name of that phone)
+  updatedBy: { header: 'Updated By', get: (r) => r.lead.updatedBy },
   duplicateOf: { header: 'Duplicate Of', width: 24, get: (r) => r.lead.duplicateOf ?? '' }
 };
 

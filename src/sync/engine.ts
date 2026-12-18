@@ -154,6 +154,8 @@ function stripBlobs(r: Rec): Rec {
 }
 
 export interface PeerInfo { device: string; name: string }
+/** v0.11: a message for one phone (`to`), passed on by the phones in between. `ttl` limits the hops. */
+export interface RelayMsg { id: string; from: string; to: string; ttl: number; body: { k: 'offer' | 'answer'; code: string } }
 export interface SyncStats { sent: number; received: number; pending: number; status: 'connecting' | 'syncing' | 'idle' | 'closed'; error?: string }
 
 /** One connection to one other phone. */
@@ -163,6 +165,10 @@ export class SyncPeer {
   onChange?: () => void;
   onPresence?: (p: { origin: string; name: string; leadId: string | null; seq: number; sid?: string }) => void;
   onApplied?: (table: SyncTable, rec: Rec) => void;
+  /** v0.11: a message for another phone (or for this one) passed along the mesh; see SyncHub. */
+  onRelay?: (m: RelayMsg) => void;
+  /** v0.11: when the other phone was last heard from (any message, including the heartbeat). */
+  lastSeen = Date.now();
   private queue: Promise<void> = Promise.resolve();
   private incoming: { table: SyncTable; rec: Rec; blobs: { f: string; size: number; type: string }[]; parts: ArrayBuffer[]; got: number } | null = null;
   private applyChain: Promise<void> = Promise.resolve();
@@ -221,8 +227,14 @@ export class SyncPeer {
 
   sendPresence(p: { origin: string; name: string; leadId: string | null; seq: number; sid?: string }) { this.post({ t: 'presence', ...p }); }
 
+  /** v0.11: heartbeat, so a link that went quiet (phone locked, out of range) is noticed and closed. */
+  ping() { this.post({ t: 'ping' }); }
+  /** v0.11: pass a message for another phone along this link. */
+  sendRelay(m: RelayMsg) { this.post({ ...m, t: 'relay' }); }
+
   private receive(m: string | ArrayBuffer) {
     if (typeof m !== 'string') {
+      this.lastSeen = Date.now(); // v0.11
       const inc = this.incoming;
       if (!inc) return;
       inc.parts.push(m);
@@ -230,7 +242,10 @@ export class SyncPeer {
       this.tryFinishRecord();
       return;
     }
-    const msg = JSON.parse(m);
+    // v0.10: const msg = JSON.parse(m);
+    this.lastSeen = Date.now();
+    let msg;
+    try { msg = JSON.parse(m); } catch { return; } // v0.11: a damaged message must not break the link
     switch (msg.t) {
       case 'hello':
         this.remote = { device: msg.device, name: msg.name };
@@ -258,6 +273,15 @@ export class SyncPeer {
         break;
       case 'presence':
         this.onPresence?.(msg);
+        break;
+      // v0.11: heartbeat and mesh messages
+      case 'ping':
+        this.post({ t: 'pong' });
+        break;
+      case 'pong':
+        break;
+      case 'relay':
+        this.onRelay?.(msg as RelayMsg);
         break;
     }
   }

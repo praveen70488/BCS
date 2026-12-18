@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { generateCode, type GenType } from '../../services/codes';
 import { ImgBlob } from './MediaThumb';
-import { shareOrDownload, downloadBlob } from '../../services/export';
+// v0.10: import { shareOrDownload, downloadBlob } from '../../services/export';
+import { shareOrDownload, downloadBlob } from '../../services/share';
 
 /** Shows a generated QR code / barcode with Download and Share buttons. */
 export default function CodeImage({ type, text, fileName }: { type: GenType; text: string; fileName: string }) {

@@ -11,6 +11,8 @@ import { createRoot } from 'react-dom/client';
 import App from '../App';
 import '../ui/styles.css';
 import '../ui/theme.css';
+// v0.11: new app structure
+import '../ui/shell.css';
 import '../ui/look';
 import { ensureSetup } from '../services/settings';
 import { resumeQueue } from '../services/scanQueue';

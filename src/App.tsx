@@ -1,77 +1,244 @@
-import type { ReactElement } from 'react';
+// v0.11 base: import { useState, type ReactElement } from 'react';
+import { useState, useEffect, lazy, Suspense, type ReactElement } from 'react';
+import { useLiveQuery } from 'dexie-react-hooks';
 import { useRoute, go } from './ui/router';
 import Home from './ui/screens/Home';
 import LeadsList from './ui/screens/LeadsList';
 import LeadEdit from './ui/screens/LeadEdit';
 import LeadDetail from './ui/screens/LeadDetail';
 import Duplicates from './ui/screens/Duplicates';
-import ExportScreen from './ui/screens/ExportScreen';
-import SettingsScreen from './ui/screens/SettingsScreen';
+// v0.11 base: import ExportScreen from './ui/screens/ExportScreen';
+// v0.11 base: import SettingsScreen from './ui/screens/SettingsScreen';
 import CardsGallery from './ui/screens/CardsGallery';
 import Camera from './ui/screens/Camera';
 import Review from './ui/screens/Review';
-import CodeMaker from './ui/screens/CodeMaker';
-import Team from './ui/screens/Team';
+// v0.11 base: import CodeMaker from './ui/screens/CodeMaker';
+// v0.11 base: import Team from './ui/screens/Team';
+// v0.11: screens you open now and then load when first opened, so the app starts faster
+const ExportScreen = lazy(() => import('./ui/screens/ExportScreen'));
+const SettingsScreen = lazy(() => import('./ui/screens/SettingsScreen'));
+const CodeMaker = lazy(() => import('./ui/screens/CodeMaker'));
+const Team = lazy(() => import('./ui/screens/Team'));
+const Profile = lazy(() => import('./ui/screens/Profile'));
+const Help = lazy(() => import('./ui/screens/Help'));
+import Icon from './ui/components/Icon';
+import ScanSheet from './ui/components/ScanSheet';
+import BitFab from './ui/components/BitFab';
+import { db } from './db/schema';
+// v0.10: import { APP_VERSION } from './services/export';
+import { APP_VERSION } from './version';
+import { useDupCount } from './ui/counts';
+import Tour from './ui/components/Tour';
+import Avatar from './ui/components/Avatar';
+import { startTour, useTourStep } from './ui/tour';
+import { takeTourRequest, inDemoMode, onSampleData, exitDemo } from './demo/mode';
 
+/**
+ * v0.11 app structure: a bottom tab bar (Home, Leads, a big centre Scan button, Cards, Menu). Scan opens a sheet
+ * with every way to capture a lead. Bit floats above the tab bar. On a wide screen the tab bar becomes a side rail.
+ */
 const TABS = [
-  { key: 'home', label: 'Capture', icon: '＋' },
-  { key: 'leads', label: 'Leads', icon: '☰' },
-  { key: 'cards', label: 'Cards', icon: '▭' },
-  { key: 'more', label: 'More', icon: '⋯' }
+  { key: 'home', label: 'Home', icon: 'home' },
+  { key: 'leads', label: 'Leads', icon: 'leads' },
+  { key: 'scan', label: 'Scan', icon: 'scan' },
+  { key: 'cards', label: 'Cards', icon: 'cards' },
+  { key: 'more', label: 'Menu', icon: 'menu' }
 ];
 
 export default function App() {
-  const [screen, a, b] = useRoute();
+  const [screen, a, b, c] = useRoute();
+  const [scan, setScan] = useState<false | 'all' | 'voice'>(false);
+  const toReview = useLiveQuery(() => db.drafts.count(), [], 0);
   let view: ReactElement;
   switch (screen) {
-    case 'leads': view = <LeadsList />; break;
-    // v0.1: case 'new': view = <LeadEdit />; break;
+    case 'leads': view = <LeadsList preset={a} />; break;
     case 'new': view = <LeadEdit draftId={a === 'draft' ? b : undefined} />; break;
     case 'camera': view = <Camera initialMode={a} />; break;
     case 'review': view = <Review />; break;
     case 'codes': view = <CodeMaker />; break;
     case 'edit': view = <LeadEdit leadId={a} />; break;
-    case 'lead': view = <LeadDetail leadId={a} tab={b} />; break;
+    // v0.10: case 'lead': view = <LeadDetail leadId={a} tab={b} />; break;
+    case 'lead': view = <LeadDetail leadId={a} tab={b} action={c} />; break;
     case 'cards': view = <CardsGallery />; break;
     case 'duplicates': view = <Duplicates />; break;
     case 'export': view = <ExportScreen />; break;
     case 'settings': view = <SettingsScreen />; break;
     case 'team': view = <Team />; break;
-    case 'more': view = <More />; break;
-    default: view = <Home />;
+    case 'more': view = <More toReview={toReview} />; break;
+    // v0.11: profile and help guide
+    case 'profile': view = <Profile />; break;
+    case 'help': view = <Help section={a} />; break;
+    default: view = <Home onScan={(m) => setScan(m ?? 'all')} />;
   }
-  // v0.1: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
   if (screen === 'camera') return <div className="app">{view}</div>;
-  // v0.2: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
-  // v0.5: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
-  const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+  return <Shell screen={screen} a={a} view={view} toReview={toReview} scan={scan} setScan={setScan} />;
+}
+
+/** v0.11: the frame around every screen but the camera (tab bar, Scan sheet, Bit, demo bar and tour). */
+function Shell({ screen, a, view, toReview, scan, setScan }: { screen: string; a?: string; view: ReactElement; toReview: number; scan: false | 'all' | 'voice'; setScan: (s: false | 'all' | 'voice') => void }) {
+  const touring = useTourStep() >= 0;
+  useEffect(() => { if (takeTourRequest()) window.setTimeout(startTour, 700); }, []);
+  // v0.11 base: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+  const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team', 'profile', 'help'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
   return (
-    <div className="app">
-      <main className="content">{view}</main>
-      <nav className="tabbar">
-        {TABS.map((t) => (
-          <button key={t.key} className={active === t.key ? 'on' : ''} onClick={() => go(t.key)}>
-            <span className="ti">{t.icon}</span>
-            <span>{t.label}</span>
+    <div className="app shell">
+      {/* v0.11: sample data is always marked, with the tour and (in demo mode) the way back to real data */}
+      {onSampleData() && !touring && (
+        <div className="sample-bar">
+          <span className="grow mono">{inDemoMode() ? 'demo mode · sample data' : 'preview · sample data'}</span>
+          <button className="link" onClick={startTour}>Tour</button>
+          {inDemoMode() && <button className="link" onClick={() => void exitDemo()}>Exit demo</button>}
+        </div>
+      )}
+      {/* v0.11 base: <main className="content" key={screen + '/' + (a ?? '')}>{view}</main> */}
+      <main className="content" key={screen + '/' + (a ?? '')}>
+        <Suspense fallback={<div className="screen"><p className="muted mono">&gt; loading_</p></div>}>{view}</Suspense>
+      </main>
+      <nav className="tabbar2" aria-label="Main">
+        {TABS.map((t) => t.key === 'scan' ? (
+          <button key={t.key} className="scan-btn" aria-label="Scan or add a lead" onClick={() => setScan('all')}>
+            <span className="scan-ring"><Icon name="scan" size={28} /></span>
+            <span className="tl">Scan</span>
+            {toReview > 0 && <span className="nav-badge">{toReview}</span>}
+          </button>
+        ) : (
+          <button key={t.key} className={active === t.key ? 'on' : ''} aria-current={active === t.key ? 'page' : undefined} onClick={() => go(t.key)}>
+            <Icon name={t.icon} />
+            <span className="tl">{t.label}</span>
           </button>
         ))}
       </nav>
+      <ScanSheet open={!!scan} voice={scan === 'voice'} onClose={() => setScan(false)} />
+      {/* v0.11 base: <BitFab /> */}
+      {touring ? <Tour /> : <BitFab />}
     </div>
   );
 }
 
-function More() {
+/** v0.11: the Menu tab, grouped by what you do. */
+function More({ toReview }: { toReview: number }) {
+  const s = useLiveQuery(() => db.settings.get('settings'));
+  const dups = useDupCount();
+  const item = (to: string, icon: string, label: string, sub: string, badge?: number) => (
+    <button className="mrow" onClick={() => go(to)}>
+      <span className="mrow-ic"><Icon name={icon} /></span>
+      <span className="grow"><b>{label}</b><small>{sub}</small></span>
+      {badge ? <span className="count">{badge}</span> : null}
+      <Icon name="chevron" size={18} className="muted" />
+    </button>
+  );
   return (
     <div className="screen">
-      <h1>More</h1>
-      <div className="list">
-        <button className="row" onClick={() => go('export')}>Export (CSV, Excel, ZIP)</button>
-        <button className="row" onClick={() => go('duplicates')}>Duplicates</button>
-        <button className="row" onClick={() => go('codes')}>QR &amp; barcode maker</button>
-        <button className="row" onClick={() => go('review')}>Scans to review</button>
-        <button className="row" onClick={() => go('team')}>Team and backup (work together offline)</button>
-        <button className="row" onClick={() => go('settings')}>Settings</button>
+      <p className="path">bcs://menu</p>
+      <h1>Menu</h1>
+      {/* v0.11 base: <div className="me"><span className="me-dot" /> */}
+      <button className="me" onClick={() => go('profile')} aria-label="Your profile">
+        <Avatar id={s?.deviceCode ?? 'me'} name={s?.userName || 'You'} size={44} />
+        <div className="grow">
+          <b>{s?.userName || 'Set up your profile'}</b>
+          <small className="mono">{[s?.deviceName, s?.deviceCode].filter(Boolean).join(' · ') || 'this phone'}{s?.currentEvent ? ' · ' + s.currentEvent : ''}</small>
+        </div>
+        <Icon name="chevron" size={18} className="muted" />
+      </button>
+      <h2>Work</h2>
+      <div className="mgroup">
+        {item('review', 'inbox', 'Scans to review', 'Check scanned cards and save them as leads', toReview)}
+        {item('duplicates', 'dup', 'Duplicates', 'Merge or keep leads that look the same', dups)}
+        {item('team', 'team', 'Team and backup', 'Work together offline, back up and restore')}
       </div>
+      <h2>Tools</h2>
+      <div className="mgroup">
+        {item('export', 'export', 'Export', 'CSV, Excel and ZIP with card photos')}
+        {item('codes', 'qr', 'QR and barcode maker', 'Make a code for any text or contact')}
+        {item('cards', 'cards', 'Card gallery', 'Every card photo, named after its lead')}
+      </div>
+      <h2>App</h2>
+      <div className="mgroup">
+        {item('settings', 'settings', 'Settings', 'Look, fields, lead IDs, AI models, duplicates')}
+        {item('profile', 'pen', 'Profile', 'Your name on every lead and card you add or change')}
+        {item('help', 'note', 'Help guide', 'How every part of the app works')}
+        {item('help/demo', 'bolt', 'Guided demo', 'Try the whole app on sample data')}
+      </div>
+      <p className="muted small mono center">BCS v{APP_VERSION} · everything stays on this phone</p>
     </div>
   );
 }
+
+// ---- v0.10 App.tsx, replaced in v0.11 by the structure above (kept for reference) ----
+// v0.10: import type { ReactElement } from 'react';
+// v0.10: import { useRoute, go } from './ui/router';
+// v0.10: import Home from './ui/screens/Home';
+// v0.10: import LeadsList from './ui/screens/LeadsList';
+// v0.10: import LeadEdit from './ui/screens/LeadEdit';
+// v0.10: import LeadDetail from './ui/screens/LeadDetail';
+// v0.10: import Duplicates from './ui/screens/Duplicates';
+// v0.10: import ExportScreen from './ui/screens/ExportScreen';
+// v0.10: import SettingsScreen from './ui/screens/SettingsScreen';
+// v0.10: import CardsGallery from './ui/screens/CardsGallery';
+// v0.10: import Camera from './ui/screens/Camera';
+// v0.10: import Review from './ui/screens/Review';
+// v0.10: import CodeMaker from './ui/screens/CodeMaker';
+// v0.10: import Team from './ui/screens/Team';
+//
+// v0.10: const TABS = [
+// v0.10:   { key: 'home', label: 'Capture', icon: '＋' },
+// v0.10:   { key: 'leads', label: 'Leads', icon: '☰' },
+// v0.10:   { key: 'cards', label: 'Cards', icon: '▭' },
+// v0.10:   { key: 'more', label: 'More', icon: '⋯' }
+// v0.10: ];
+//
+// v0.10: export default function App() {
+// v0.10:   const [screen, a, b] = useRoute();
+// v0.10:   let view: ReactElement;
+// v0.10:   switch (screen) {
+// v0.10:     case 'leads': view = <LeadsList />; break;
+// v0.10:     // v0.1: case 'new': view = <LeadEdit />; break;
+// v0.10:     case 'new': view = <LeadEdit draftId={a === 'draft' ? b : undefined} />; break;
+// v0.10:     case 'camera': view = <Camera initialMode={a} />; break;
+// v0.10:     case 'review': view = <Review />; break;
+// v0.10:     case 'codes': view = <CodeMaker />; break;
+// v0.10:     case 'edit': view = <LeadEdit leadId={a} />; break;
+// v0.10:     case 'lead': view = <LeadDetail leadId={a} tab={b} />; break;
+// v0.10:     case 'cards': view = <CardsGallery />; break;
+// v0.10:     case 'duplicates': view = <Duplicates />; break;
+// v0.10:     case 'export': view = <ExportScreen />; break;
+// v0.10:     case 'settings': view = <SettingsScreen />; break;
+// v0.10:     case 'team': view = <Team />; break;
+// v0.10:     case 'more': view = <More />; break;
+// v0.10:     default: view = <Home />;
+// v0.10:   }
+// v0.10:   // v0.1: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+// v0.10:   if (screen === 'camera') return <div className="app">{view}</div>;
+// v0.10:   // v0.2: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+// v0.10:   // v0.5: const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+// v0.10:   const active = ['leads', 'lead', 'edit', 'new'].includes(screen) ? 'leads' : ['duplicates', 'export', 'settings', 'more', 'codes', 'review', 'team'].includes(screen) ? 'more' : screen === 'cards' ? 'cards' : 'home';
+// v0.10:   return (
+// v0.10:     <div className="app">
+// v0.10:       <main className="content">{view}</main>
+// v0.10:       <nav className="tabbar">
+// v0.10:         {TABS.map((t) => (
+// v0.10:           <button key={t.key} className={active === t.key ? 'on' : ''} onClick={() => go(t.key)}>
+// v0.10:             <span className="ti">{t.icon}</span>
+// v0.10:             <span>{t.label}</span>
+// v0.10:           </button>
+// v0.10:         ))}
+// v0.10:       </nav>
+// v0.10:     </div>
+// v0.10:   );
+// v0.10: }
+//
+// v0.10: function More() {
+// v0.10:   return (
+// v0.10:     <div className="screen">
+// v0.10:       <h1>More</h1>
+// v0.10:       <div className="list">
+// v0.10:         <button className="row" onClick={() => go('export')}>Export (CSV, Excel, ZIP)</button>
+// v0.10:         <button className="row" onClick={() => go('duplicates')}>Duplicates</button>
+// v0.10:         <button className="row" onClick={() => go('codes')}>QR &amp; barcode maker</button>
+// v0.10:         <button className="row" onClick={() => go('review')}>Scans to review</button>
+// v0.10:         <button className="row" onClick={() => go('team')}>Team and backup (work together offline)</button>
+// v0.10:         <button className="row" onClick={() => go('settings')}>Settings</button>
+// v0.10:       </div>
+// v0.10:     </div>
+// v0.10:   );
+// v0.10: }

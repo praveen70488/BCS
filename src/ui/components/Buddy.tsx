@@ -5,6 +5,7 @@
  */
 import { useEffect, useState } from 'react';
 import { useLook } from '../look';
+import { sayBit, clearBit } from '../bit';
 
 export type Mood = 'happy' | 'scan' | 'alert' | 'think' | 'party';
 
@@ -21,7 +22,8 @@ export const TIPS = [
 
 const hidden = new Set<string>();
 
-function Face({ mood }: { mood: Mood }) {
+// v0.10: function Face({ mood }: { mood: Mood }) {
+export function Face({ mood }: { mood: Mood }) {
   const eye = mood === 'alert' ? 'var(--warn)' : mood === 'scan' ? 'var(--cyan)' : 'var(--accent)';
   const mouth = mood === 'alert' ? 'M27 41 h10' : mood === 'think' ? 'M28 41 q4 -2 8 0' : mood === 'party' ? 'M25 39 q7 8 14 0 z' : 'M26 39 q6 5 12 0';
   return (
@@ -47,7 +49,21 @@ function Face({ mood }: { mood: Mood }) {
 }
 
 /** One buddy message. `id` names the place it shows, so × hides it there until the page reloads. */
-export default function Buddy({ id, msg, mood = 'happy', compact }: { id: string; msg: string; mood?: Mood; compact?: boolean }) {
+// v0.10: export default function Buddy({ id, msg, mood = 'happy', compact }: { id: string; msg: string; mood?: Mood; compact?: boolean }) {
+/**
+ * v0.11: on normal screens Bit lives in the floating button (see BitFab), so <Buddy> only hands it the message.
+ * `compact` keeps the old inline bubble for the full-screen camera, where there is no floating button.
+ */
+export default function Buddy(p: { id: string; msg: string; mood?: Mood; compact?: boolean }) {
+  useEffect(() => {
+    if (p.compact) return;
+    sayBit({ id: p.id, text: p.msg, mood: p.mood ?? 'happy' });
+  }, [p.id, p.msg, p.mood, p.compact]);
+  useEffect(() => () => clearBit(p.id), [p.id]);
+  return p.compact ? <InlineBuddy {...p} /> : null;
+}
+
+function InlineBuddy({ id, msg, mood = 'happy', compact }: { id: string; msg: string; mood?: Mood; compact?: boolean }) {
   const look = useLook();
   const [tip, setTip] = useState<number | null>(null);
   const [, force] = useState(0);

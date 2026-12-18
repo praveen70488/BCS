@@ -1,6 +1,7 @@
 import Dexie, { type Table } from 'dexie';
 import { installClockHooks } from '../sync/clocks';
 import type { Lead, Card, Note, VoiceNote, CustomFieldDef, Picklist, DuplicateLog, Settings, Draft } from './types';
+import { dbName } from '../demo/mode';
 
 export class LeadDB extends Dexie {
   leads!: Table<Lead, string>;
@@ -33,7 +34,9 @@ export class LeadDB extends Dexie {
   }
 }
 
-export const db = new LeadDB();
+// v0.10: export const db = new LeadDB();
+// v0.11: demo mode opens a separate sample database, so real leads are never touched
+export const db = new LeadDB(dbName('offline-lead-app'));
 
 /** Ask the browser not to evict our data (important on iOS/Android when storage is low). */
 export async function requestPersistentStorage(): Promise<boolean> {

@@ -16,7 +16,8 @@ export const DEFAULT_EXPORT_COLUMNS = [
   'leadId', 'fullName', 'firstName', 'lastName', 'title', 'company', 'email1', 'email2', 'mobile', 'workPhone',
   'otherPhones', 'website', 'linkedin', 'city', 'state', 'country', 'leadQuality', 'opportunityType', 'status',
   'source', 'eventName', 'tags', 'summary', 'latestNote', '*custom', 'cardFiles', 'createdAt', 'createdBy',
-  'updatedAt', 'duplicateOf'
+  // v0.10: 'updatedAt', 'duplicateOf'
+  'updatedAt', 'updatedBy', 'duplicateOf'
 ];
 
 export function defaultSettings(): Settings {

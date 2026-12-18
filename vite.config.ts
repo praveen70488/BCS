@@ -31,7 +31,8 @@ const demoEntry = {
   transformIndexHtml: { order: 'pre' as const, handler: (html: string) => html
     // v0.9: .replace('/src/main.tsx', '/src/demo/main.ts')
     .replace('/src/main.tsx', '/src/demo/main.tsx')
-    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.10</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. A dark or light neon terminal look with Bit, a friendly robot helper. Lead capture app, card scanner, mini CRM." />') }
+    // v0.10: .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.10</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. Browse sample leads, scan sample cards, add notes, find duplicates and see CSV, Excel and Zoho CRM exports. A dark or light neon terminal look with Bit, a friendly robot helper. Lead capture app, card scanner, mini CRM." />') }
+    .replace('<title>Business Card Scanner (BCS)</title>', '<title>BCS preview v0.11</title>\n  <meta name="claude:search" content="A clickable preview of Business Card Scanner (BCS), a mobile app that captures sales leads from business cards, QR codes, notes and voice notes. A home dashboard, swipeable lead cards, a big scan button, a guided demo tour, a help guide and Bit, a friendly robot helper who talks. Find duplicates and see CSV, Excel and Zoho CRM exports. Lead capture app, card scanner, mini CRM." />') }
 };
 
 /**

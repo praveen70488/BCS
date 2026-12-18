@@ -8,7 +8,7 @@ import { toXlsx } from './xlsx';
 import { zohoColumns } from './zoho';
 import { slugify } from '../../utils/slug';
 import { yymmdd } from '../leadId';
-import { DEMO } from '../../demo/flag';
+// v0.11: import { DEMO } from '../../demo/flag'; (only the moved share code used it)
 
 // v0.1: export const APP_VERSION = '0.1';
 // v0.2: export const APP_VERSION = '0.2';
@@ -19,7 +19,9 @@ import { DEMO } from '../../demo/flag';
 // v0.7: export const APP_VERSION = '0.7';
 // v0.8: export const APP_VERSION = '0.8';
 // v0.9: export const APP_VERSION = '0.9';
-export const APP_VERSION = '0.10';
+// v0.10: export const APP_VERSION = '0.10';
+import { APP_VERSION } from '../../version';
+export { APP_VERSION };
 
 export async function buildRows(leads: Lead[], d: LeadDB = db): Promise<Row[]> {
   const ids = leads.map((l) => l.leadId);
@@ -80,22 +82,25 @@ export async function exportZip(leads: Lead[], opts: { includeVoice?: boolean } 
   return { name: `${base}.zip`, blob };
 }
 
-export function downloadBlob(name: string, blob: Blob) {
-  // v0.9: the preview page cannot download files, so it shows what the file holds
-  if (DEMO) { void import('../../demo/ui').then((u) => u.showFile(name, blob)); return; }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-}
-
-/** Use the phone's share sheet when available (good for WhatsApp/email from mobile). */
-export async function shareOrDownload(name: string, blob: Blob) {
-  if (DEMO) return downloadBlob(name, blob); // v0.9: preview build
-  const file = new File([blob], name, { type: blob.type });
-  const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
-  if (nav.canShare?.({ files: [file] })) {
-    try { await nav.share({ files: [file], title: name }); return; } catch { /* user cancelled -> fall back */ }
-  }
-  downloadBlob(name, blob);
-}
+// v0.11: sharing and the version moved to small modules of their own, so screens that only share a file
+// do not load the spreadsheet and ZIP code when the app starts
+export { downloadBlob, shareOrDownload } from '../share';
+// v0.10: export function downloadBlob(name: string, blob: Blob) {
+// v0.10:   // v0.9: the preview page cannot download files, so it shows what the file holds
+// v0.10:   if (DEMO) { void import('../../demo/ui').then((u) => u.showFile(name, blob)); return; }
+// v0.10:   const url = URL.createObjectURL(blob);
+// v0.10:   const a = document.createElement('a');
+// v0.10:   a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+// v0.10:   setTimeout(() => URL.revokeObjectURL(url), 2000);
+// v0.10: }
+// v0.10: 
+// v0.10: /** Use the phone's share sheet when available (good for WhatsApp/email from mobile). */
+// v0.10: export async function shareOrDownload(name: string, blob: Blob) {
+// v0.10:   if (DEMO) return downloadBlob(name, blob); // v0.9: preview build
+// v0.10:   const file = new File([blob], name, { type: blob.type });
+// v0.10:   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
+// v0.10:   if (nav.canShare?.({ files: [file] })) {
+// v0.10:     try { await nav.share({ files: [file], title: name }); return; } catch { /* user cancelled -> fall back */ }
+// v0.10:   }
+// v0.10:   downloadBlob(name, blob);
+// v0.10: }

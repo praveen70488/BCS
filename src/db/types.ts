@@ -119,6 +119,11 @@ export interface Settings {
   deviceCode: string;
   deviceName: string;
   userName: string;
+  /** v0.11 Profile: optional details about the person using this phone (kept on this phone only) */
+  userEmail?: string;
+  userPhone?: string;
+  userRole?: string;
+  userTeam?: string;
   currentEvent: string;
   autoSummary: boolean;
   autoTranscribe: boolean;

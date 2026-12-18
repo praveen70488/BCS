@@ -18,6 +18,8 @@ export default function Review() {
 
   return (
     <div className="screen">
+      {/* v0.11: back to Home, where the review count shows */}
+      <button className="link back" onClick={() => go('home')}>‹ Home</button>
       <h1>Scans to review</h1>
       {/* v0.10 */}
       <Buddy id="review" mood={drafts.some((d) => d.status === 'queued' || d.status === 'processing') ? 'scan' : drafts.length ? 'think' : 'party'} msg={

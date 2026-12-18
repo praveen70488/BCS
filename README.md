@@ -82,6 +82,20 @@ npm run preview    # serve the build (service worker active)
 - Bit, the buddy bot (an original SVG robot): greets you on Home, reports scans on the camera and in Review, points out missing details on a lead, and gives a tip when tapped. × hides it on one screen; Settings > Look hides it everywhere.
 - Styles live in src/ui/theme.css on top of src/ui/styles.css; no features or layouts changed.
 
+## Structure (v0.11)
+- **Tab bar:** Home, Leads, a big centre Scan button, Cards and Menu. On a wide screen it becomes a side rail.
+- **Scan sheet:** every way to capture: card photo, front and back, batch, QR or barcode, gallery, voice note, type it in, plus the Review count.
+- **Home:** stat tiles (added today, top-quality leads, waiting in Review, duplicates), a needs-info bar, a thought for today, quick actions and recent activity.
+- **Leads:** search, filter chips, swipe left to call, email or add a note, hold to select and export. Long lists are drawn 60 at a time.
+- **Lead page:** a header card with quick actions and who added or updated it, then tabs for Info, Notes, Voice, Cards, QR and History. Edits open in bottom sheets.
+- **Menu:** Profile, Scans to review, Duplicates, Team, Export, QR maker, Card gallery, Settings, Help guide and Guided demo.
+- **Bit:** a floating helper with a small chat (tips, quotes, help). He speaks with the phone's own offline voice; mute him from his panel or Settings.
+- **Help and demo:** a searchable help guide, and an 11-step guided tour. In the installed app the demo runs on a separate sample database (`bcs-demo`); Exit demo deletes it and returns to your own data untouched.
+- **Profile:** name, email, phone, role and team. The name is stamped on every lead, note, voice note and card (Created By and Updated By in exports). Only the name is shared with linked phones.
+- **Themes:** `src/ui/look.ts` holds a `THEMES` list. A new theme is one entry there plus one CSS variables block in `theme.css` keyed by `data-bcs-theme`.
+- **Teamwork:** pair with any one teammate and you reach the whole team. Phones pass messages on, then open direct links to each other by themselves (the invitation codes travel through the mesh), so when one phone leaves the rest stay linked. A 5-second heartbeat closes quiet links.
+- **Bluetooth plan for the APK:** a Capacitor plugin wrapping Google Nearby Connections (Bluetooth plus Wi-Fi Direct, no router needed) will carry the same sync messages, so the engine does not change. Until then, pairing needs one shared Wi-Fi or a phone hotspot.
+
 ## Preview build (v0.9)
 - `npm run build:demo` makes `dist-demo/`: the same app with sample data (9 leads, cards, notes, voice notes, custom fields, a duplicate pair, scans waiting in Review), nothing required, and no service worker.
 - Camera, microphone and model downloads are stood in for: "Shoot a sample card" and "Add a sample voice note" buttons; the card reader returns the sample card's text, and everything after it (parsing, duplicates, saving, summaries, exports) is the real code. Exported files are shown inside the page. Data lives in memory and resets on reload.

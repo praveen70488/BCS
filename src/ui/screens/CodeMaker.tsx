@@ -11,7 +11,7 @@ export default function CodeMaker() {
   const info = GEN_TYPES.find((g) => g.key === type)!;
   return (
     <div className="screen">
-      <div className="topbar"><button className="link" onClick={() => history.back()}>‹ Back</button></div>
+      <div className="topbar">{/* v0.10: <button className="link" onClick={() => history.back()}>‹ Back</button> */}<button className="link back" onClick={() => history.back()}>‹ Back</button></div>
       <h1>QR &amp; barcode maker</h1>
       <label className="field"><span>Type</span>
         <select value={type} onChange={(e) => setType(e.target.value as GenType)}>

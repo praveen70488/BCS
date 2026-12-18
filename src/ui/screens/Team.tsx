@@ -1,7 +1,10 @@
 // v0.6: work together without internet. One phone hosts; others join by scanning QR codes on the same
 // Wi-Fi or phone hotspot (no internet needed on the hotspot). A sync file covers phones that cannot connect.
 import { useCallback, useEffect, useState } from 'react';
-import { hub } from '../../sync/hub';
+// v0.10: import { hub } from '../../sync/hub';
+import { hub, lastTeammates } from '../../sync/hub';
+import { inDemoMode } from '../../demo/mode';
+import { go } from '../router';
 import { createInvite, answerInvite, SIGNAL_PREFIX } from '../../sync/rtc';
 import { exportSyncFile, importSyncFile } from '../../sync/file';
 import { getSettings, saveSettings } from '../../services/settings';
@@ -51,6 +54,9 @@ function PasteBox({ onCode, label }: { onCode: (t: string) => void; label: strin
     </details>
   );
 }
+
+// v0.11: lets the phones open direct links to each other by themselves, through the phones already linked
+if (!DEMO) hub.linker = { createInvite, answerInvite };
 
 export default function Team() {
   const [, tick] = useState(0);
@@ -122,7 +128,11 @@ export default function Team() {
 
   return (
     <div className="screen">
+      {/* v0.11: back to the Menu tab */}
+      <button className="link back" onClick={() => { location.hash = '#/more'; }}>‹ Menu</button>
       <h1>Team and backup</h1>
+      {/* v0.11: no pairing while the app runs on sample data */}
+      {inDemoMode() && <p className="note">Pairing is off in the demo, so sample leads never reach a teammate's phone. Exit the demo from the Menu to pair phones.</p>}
       {/* v0.9: preview build only */}
       {DEMO && <p className="note">In this preview, phones cannot link: the page that hosts it blocks direct phone-to-phone connections. The banner "Ravi (sample teammate)" on the first lead shows what teamwork looks like. In the installed app, Host and Join work on the same Wi-Fi or hotspot.</p>}
       <p className="muted small">Work on the same leads with people near you, with no internet. Turn on a phone hotspot (mobile data can stay off) or use the same Wi-Fi, then pair each phone once.</p>
@@ -131,6 +141,7 @@ export default function Team() {
         <label className="field"><span>Your name (shown to teammates)</span>
           <input value={s?.userName ?? ''} onChange={(e) => s && setS({ ...s, userName: e.target.value })} onBlur={() => s && void saveSettings({ userName: s.userName.trim() })} placeholder="For example Asha" />
         </label>
+        <button className="link small" onClick={() => go('profile')}>Edit your full profile ›</button>
         <p className="muted small">This phone's code: <b className="mono">{s?.deviceCode}</b> (part of every lead ID made here)</p>
       </div>
 
@@ -157,7 +168,24 @@ export default function Team() {
         })}
       </div>
 
-      {step.k === 'idle' && (
+      {/* v0.11: everyone this phone reaches, directly or through another phone */}
+      {hub.links().length > 0 && (
+        <div className="panel">
+          <b>Your team right now</b>
+          <p className="muted small">Pair with any one teammate and you reach the whole team. Phones then link directly by themselves, so if one leaves, the rest stay linked.</p>
+          {hub.links().map((l) => (
+            <div className="peer" key={l.device}>
+              <div><span className={'dot ' + (l.direct ? 'on' : 'busy')} /><b>{l.name}</b> <span className="mono muted small">{l.device}</span>
+                <div className="muted small">{l.direct ? 'Linked directly' : 'Reached through another phone, linking directly…'}</div></div>
+            </div>
+          ))}
+        </div>
+      )}
+      {!peers.length && lastTeammates().length > 0 && !inDemoMode() && (
+        <p className="muted small">Linked before: {lastTeammates().slice(0, 5).map((t) => t.name).join(', ')}. Pair with any one of them again and the rest join through them.</p>
+      )}
+
+      {step.k === 'idle' && !inDemoMode() && (
         <div className="panel">
           <b>Pair a phone</b>
           <p className="muted small">One phone hosts and the others join it. Changes then flow both ways on their own, and the host passes them on between everyone who joined it.</p>

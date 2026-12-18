@@ -35,7 +35,8 @@ export default function Duplicates() {
 
   return (
     <div className="screen">
-      <button className="link" onClick={() => go('more')}>‹ More</button>
+      {/* v0.10: <button className="link" onClick={() => go('more')}>‹ More</button> */}
+      <button className="link back" onClick={() => go('more')}>‹ Menu</button>
       <h1>Duplicates</h1>
       <h2>Suspected ({pairs.length})</h2>
       {pairs.map((p) => (
